@@ -5,6 +5,9 @@ const PROBLEM_ID_RE = /^(?<contestId>\d+)(?<index>[A-Z]\d*)$/;
 // Codeforces lists submissions newest first; nobody submits more than this during one duel.
 const RECENT_SUBMISSIONS_TO_CHECK = 100;
 
+// Give up on a request after this long, so one slow reply can't hold up every duel.
+const REQUEST_TIMEOUT_MS = 8000;
+
 // Splits a problem ID like "1850A" into its contest number and problem letter.
 function parseProblemId(problemId) {
     const match = PROBLEM_ID_RE.exec(problemId);
@@ -57,7 +60,7 @@ export async function getEarliestSubmission(handle, problemId, startTime) {
     url.searchParams.set('from', '1');
     url.searchParams.set('count', String(RECENT_SUBMISSIONS_TO_CHECK));
 
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
     let body;
     try {
