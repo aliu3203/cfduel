@@ -197,6 +197,15 @@ describe('getEarliestSubmission', () => {
         assert.equal(requestedUrl.searchParams.get('handle'), 'alice');
     });
 
+    test('sets a time limit on the request, so a slow reply cannot hold up the poller', async () => {
+        const fetchMock = fakeCodeforcesReply({ status: 'OK', result: [] });
+
+        await getEarliestSubmission('alice', '1850A', START);
+
+        const requestOptions = fetchMock.mock.calls[0].arguments[1];
+        assert.ok(requestOptions?.signal instanceof AbortSignal, 'expected fetch to be given an AbortSignal');
+    });
+
     test('throws with the Codeforces message when the handle does not exist', async () => {
         // The exact reply Codeforces gives for an unknown handle (HTTP 400).
         fakeCodeforcesReply({ status: 'FAILED', comment: 'handle: User with handle nobody not found' }, 400);
