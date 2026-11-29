@@ -5,7 +5,7 @@ async function cfGet(path) {
     let response;
 
     try {
-        response = await fetch(`https://codeforces.com/api/${path}`);
+        response = await limitedFetch(`https://codeforces.com/api/${path}`);
     } catch {
         throw new DuelError(502, 'Codeforces is unavailable');
     }

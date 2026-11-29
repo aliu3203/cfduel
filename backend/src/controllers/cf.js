@@ -102,7 +102,7 @@ async function confirm(req, res) {
         let cfQuery;
 
         try {
-            cfQuery = await fetch(
+            cfQuery = await limitedFetch(
                 `https://codeforces.com/api/user.info?handles=${encodeURIComponent(targetrows[0].cf_handle)}`,
                 { signal: AbortSignal.timeout(8000) }
             );
