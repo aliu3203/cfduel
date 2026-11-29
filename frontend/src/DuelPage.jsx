@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { duelAPI } from './duelAPI.js';
+import DuelTimer from './DuelTimer.jsx';
 
 export default function DuelPage({ user }) {
     const { id } = useParams();
@@ -188,6 +189,11 @@ export default function DuelPage({ user }) {
             {d.status === 'active' && (
                 <section>
                     <h3>Duel in progress</h3>
+
+                    <DuelTimer
+                        startedAt={d.startedAt}
+                        durationSeconds={d.durationSeconds}
+                    />
 
                     <p>Problem: {d.problemId}</p>
 
