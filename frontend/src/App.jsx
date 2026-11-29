@@ -4,6 +4,7 @@ import LoginPage from "./LoginPage";
 import RegisterPage from "./RegisterPage";
 import HomePage from "./HomePage";
 import DuelHistory from './DuelHistory.jsx';
+import DuelSidebar from '../components/DuelSidebar.jsx';
 
 
 export default function App() {
@@ -28,11 +29,18 @@ export default function App() {
 
     if (user) {
         return (
-            <HomePage
-                user={user}
-                onLogout={() => setUser(null)}
-            ><DuelHistory user={user}/>
-            </HomePage>
+            <div className="duel-page-layout">
+                <main className="duel-page-main">
+                    <HomePage
+                        user={user}
+                        onLogout={() => setUser(null)}
+                    >
+                        <DuelHistory />
+                    </HomePage>
+                </main>
+
+                <DuelSidebar user={user} />
+            </div>
         );
     }
 
