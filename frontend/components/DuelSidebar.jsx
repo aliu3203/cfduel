@@ -1,25 +1,7 @@
-
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { duelAPI } from '../src/duelAPI.js';
 import './DuelSidebar.css';
-
-async function duelAPI(path, options = {}) {
-    const response = await fetch(`/api/duel${path}`, {
-        credentials: 'include',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-        }
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || `HTTP ${response.status}`);
-    }
-
-    return data;
-}
 
 export default function DuelSidebar({ user }) {
     const [oppUsername, setOppUsername] = useState('');
@@ -31,9 +13,6 @@ export default function DuelSidebar({ user }) {
         active: []
     });
 
-    const [selectedId, setSelectedId] = useState(null);
-    const [selectedDuel, setSelectedDuel] = useState(null);
-
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
 
@@ -41,31 +20,26 @@ export default function DuelSidebar({ user }) {
         try {
             const data = await duelAPI('/requests');
             setRequests(data);
-
-            if (selectedId) {
-                const duel = await duelAPI(`/${selectedId}`);
-                setSelectedDuel(duel);
-            }
         } catch (err) {
             if (showErrors) setError(err.message);
         }
     }
-    
-    // refreshes the sidebar every 5 seconds
+
+    // Refresh the sidebar every 5 seconds.
     useEffect(() => {
         refresh(true);
 
         const timer = setInterval(() => refresh(), 5000);
         return () => clearInterval(timer);
-    }, [selectedId]);
-    
+    }, []);
+
     async function createChallenge(e) {
         e.preventDefault();
         setError('');
         setBusy(true);
 
         try {
-            const duel = await duelAPI('', {
+            await duelAPI('', {
                 method: 'POST',
                 body: JSON.stringify({
                     oppUsername: oppUsername.trim(),
@@ -74,45 +48,11 @@ export default function DuelSidebar({ user }) {
             });
 
             setOppUsername('');
-            setSelectedId(duel.id);
             await refresh(true);
         } catch (err) {
             setError(err.message);
         } finally {
             setBusy(false);
-        }
-    }
-
-    async function performAction(id, action) {
-        setError('');
-        setBusy(true);
-
-        try {
-            await duelAPI(`/${id}/${action}`, {
-                method: 'POST',
-                body: JSON.stringify({})
-            });
-
-            const duel = await duelAPI(`/${id}`);
-            setSelectedDuel(duel);
-
-            const data = await duelAPI('/requests');
-            setRequests(data);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    async function selectDuel(id) {
-        setError('');
-        setSelectedId(id);
-
-        try {
-            setSelectedDuel(await duelAPI(`/${id}`));
-        } catch (err) {
-            setError(err.message);
         }
     }
 
@@ -122,151 +62,33 @@ export default function DuelSidebar({ user }) {
         }
 
         return items.map(duel => (
-            <button
+            <Link
                 key={duel.id}
-                type="button"
-                className={
-                    'duel-list-item' +
-                    (selectedId === duel.id ? ' selected' : '')
-                }
-                onClick={() => selectDuel(duel.id)}
+                to={`/duel/${duel.id}`}
+                className="duel-list-item"
             >
                 <span>
                     {duel.player1Username} vs {duel.player2Username}
                 </span>
                 <small>{duel.problemRating} rated</small>
-            </button>
+            </Link>
         ));
-    }
-
-    function renderSelectedDuel() {
-        if (!selectedDuel) return null;
-
-        const d = selectedDuel;
-        const username = user.username.toLowerCase();
-
-        const isChallenger =
-            username === d.player1Username.toLowerCase();
-
-        const isOpponent =
-            username === d.player2Username.toLowerCase();
-
-        const isParticipant = isChallenger || isOpponent;
-
-        const myReady = isChallenger
-            ? d.player1Ready
-            : d.player2Ready;
-
-        const pending = d.status === 'pending';
-        const expired = d.expiresAt &&
-            new Date(d.expiresAt).getTime() <= Date.now();
-
-        const unanswered = pending && !d.acceptedAt && !expired;
-        const accepted = pending && !!d.acceptedAt && !expired;
-        const bothReady = d.player1Ready && d.player2Ready;
-
-        return (
-            <div className="duel-detail">
-                <div className="duel-detail-header">
-                    <strong>Duel #{d.id}</strong>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSelectedId(null);
-                            setSelectedDuel(null);
-                        }}
-                    >
-                        Close
-                    </button>
-                </div>
-
-                <p>{d.player1Username} vs {d.player2Username}</p>
-                <p>Rating: {d.problemRating}</p>
-                <p>Status: {d.status}</p>
-
-                {expired && pending && (
-                    <p className="duel-warning">Request expired</p>
-                )}
-
-                {d.acceptedAt && (
-                    <div className="duel-readiness">
-                        <p>
-                            {d.player1Username}:
-                            {d.player1Ready ? ' Ready' : ' Not ready'}
-                        </p>
-                        <p>
-                            {d.player2Username}:
-                            {d.player2Ready ? ' Ready' : ' Not ready'}
-                        </p>
-                    </div>
-                )}
-
-                {unanswered && isOpponent && (
-                    <button
-                        disabled={busy}
-                        onClick={() => performAction(d.id, 'accept')}
-                    >
-                        Accept
-                    </button>
-                )}
-
-                {unanswered && isParticipant && (
-                    <button
-                        disabled={busy}
-                        className="duel-secondary"
-                        onClick={() => performAction(d.id, 'cancel')}
-                    >
-                        Cancel
-                    </button>
-                )}
-
-                {accepted && isParticipant && !myReady && (
-                    <button
-                        disabled={busy}
-                        onClick={() => performAction(d.id, 'ready')}
-                    >
-                        Ready
-                    </button>
-                )}
-
-                {accepted && bothReady && (
-                    <button
-                        disabled={busy}
-                        onClick={() => performAction(d.id, 'start')}
-                    >
-                        Start Duel
-                    </button>
-                )}
-
-                {d.status === 'active' && d.problemId && (
-                    <div className="duel-active-info">
-                        <p>Problem: {d.problemId}</p>
-                        <p>
-                            Started: {new Date(
-                                d.startedAt
-                            ).toLocaleTimeString()}
-                        </p>
-                        <a
-                            href={codeforcesProblemURL(d.problemId)}
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            Open Codeforces Problem
-                        </a>
-                    </div>
-                )}
-            </div>
-        );
     }
 
     return (
         <aside className="duel-sidebar">
             <h2>Codeforces Duels</h2>
 
-            <form className="duel-create-form" onSubmit={createChallenge}>
+            <form
+                className="duel-create-form"
+                onSubmit={createChallenge}
+            >
                 <h3>Challenge a player</h3>
 
-                <label htmlFor="duel-opponent">Opponent username</label>
+                <label htmlFor="duel-opponent">
+                    Opponent username
+                </label>
+
                 <input
                     id="duel-opponent"
                     type="text"
@@ -276,7 +98,10 @@ export default function DuelSidebar({ user }) {
                     required
                 />
 
-                <label htmlFor="duel-rating">Problem rating</label>
+                <label htmlFor="duel-rating">
+                    Problem rating
+                </label>
+
                 <select
                     id="duel-rating"
                     value={problemRating}
@@ -298,7 +123,9 @@ export default function DuelSidebar({ user }) {
             </form>
 
             {error && (
-                <p className="duel-error" role="alert">{error}</p>
+                <p className="duel-error" role="alert">
+                    {error}
+                </p>
             )}
 
             <section className="duel-list-section">
@@ -315,16 +142,6 @@ export default function DuelSidebar({ user }) {
                 <h3>Active Duels</h3>
                 {renderDuelList(requests.active)}
             </section>
-
-            {renderSelectedDuel()}
         </aside>
     );
-}
-
-function codeforcesProblemURL(problemId) {
-    const match = String(problemId).match(/^(\d+)([A-Z]\d*)$/);
-
-    if (!match) return 'https://codeforces.com/problemset';
-
-    return `https://codeforces.com/problemset/problem/${match[1]}/${match[2]}`;
 }
