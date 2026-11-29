@@ -1,7 +1,7 @@
 import pool from '../db.js';
 import { checkDuel } from './duelPoller.js';
 
-export async function setActiveDuels(){
+export async function setActiveDuels(sub){
     //get all the active duels and their players' hamdles
     const {rows} = await pool.query(`
         SELECT
@@ -18,7 +18,7 @@ export async function setActiveDuels(){
 
     for(const duel of rows){
         try{
-            const done = await checkDuel(duel, new Date());
+            const done = await checkDuel(duel, new Date(), sub);
 
             if(done == null){
                 continue;
@@ -28,11 +28,11 @@ export async function setActiveDuels(){
                 await pool.query(`
                     UPDATE duels
                     SET
-                        statis = 'finished',
+                        status = 'finished',
                         result = $1,
                         ended_at = $2,
                         player1_submission_at = $3,
-                        player2_submission_at = $4,
+                        player2_submission_at = $4
                     WHERE id = $5 AND status = 'active'
                 `,[done.result, done.ended_at, done.player1_submission_at, done.player2_submission_at,duel.id]);
             }
