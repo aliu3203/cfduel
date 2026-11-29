@@ -183,6 +183,12 @@ export default function DuelSidebar({ user }) {
                 <p>{d.player1Username} vs {d.player2Username}</p>
                 <p>Rating: {d.problemRating}</p>
                 <p>Status: {d.status}</p>
+                {d.status === 'finished' && (
+                    <div className='duel-result'>
+                        <h3>Match Ended</h3>
+                        {d.result === 'draw' ? (<p>It's a draw</p>) : (<p>Winner: {d.result === 'player1' ? d.player1Username : d.player2Username}</p>)}
+                    </div>
+                )}
 
                 {expired && pending && (
                     <p className="duel-warning">Request expired</p>
