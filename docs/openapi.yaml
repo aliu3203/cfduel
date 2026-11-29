@@ -246,3 +246,470 @@ paths:
           description: Codeforces API timed out
         '500':
           description: Internal server error
+
+  /duel:
+    post:
+      tags: [duel]
+      summary: Challenge another user to a duel
+      description: >
+        Creates a pending duel request with the authenticated user as player1
+        (the challenger) and the named user as player2. Both users must have a
+        linked Codeforces handle. The opponent is looked up by site username
+        (case-insensitive), not by Codeforces handle, and the duel stores the
+        opponent's username as it was registered.
+
+
+        One request at a time: a user cannot send a request while they have
+        another unexpired pending request they sent, or while they are a
+        player in an active duel. Receiving requests from others does not
+        count against this. If the opponent already has an unexpired pending
+        request to the challenger, the challenger must answer that one
+        instead of sending a new one.
+
+
+        Expiry: a request expires 10 minutes after it is created (expiresAt)
+        if the duel has not started by then. An expired request cannot be
+        joined or started, and it no longer counts as pending for the rules
+        above, so the challenger can send a new one.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [oppUsername, problemRating]
+              properties:
+                oppUsername:
+                  type: string
+                  minLength: 1
+                  description: Site username of the user to challenge
+                  example: boris
+                problemRating:
+                  type: integer
+                  minimum: 800
+                  maximum: 3500
+                  multipleOf: 100
+                  description: >
+                    Desired Codeforces problem rating. The backend randomly
+                    selects an eligible problem when a participant calls
+                    the start endpoint after both players are ready,
+                    excluding problems already solved by either player.
+                  example: 1400
+      responses:
+        '201':
+          description: Duel created with status pending
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, expiresAt]
+                properties:
+                  id:
+                    type: string
+                    pattern: '^[1-9][0-9]*$'
+                    description: Duel id, a string because it may exceed a JS integer
+                    example: '42'
+                  expiresAt:
+                    type: string
+                    format: date-time
+                    description: When the request expires if the duel has not started (10 minutes after creation)
+        '400':
+          description: >
+            Invalid or missing opponent username, invalid problemRating
+            (must be an integer from 800 to 3500 in increments of 100),
+            or an attempt to challenge yourself
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not authenticated
+        '403':
+          description: Untrusted request origin, or the challenger has not linked a Codeforces handle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: No user has this username
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: This is an invalid user
+        '409':
+          description: >
+            The challenger already has an unexpired pending request, the
+            challenger is in an active duel, the opponent already has an
+            unexpired pending request to the challenger, or the opponent has
+            not linked a Codeforces handle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                alreadyRequested:
+                  value:
+                    error: You already have a pending duel request
+                inActiveDuel:
+                  value:
+                    error: You are already in a duel
+                opponentAlreadyRequested:
+                  value:
+                    error: This user has already challenged you
+                opponentNoHandle:
+                  value:
+                    error: This user has not linked a Codeforces handle
+        '500':
+          description: Internal server error
+    /duel/{id}/accept:
+    post:
+      tags: [duel]
+      summary: Accept a pending duel request
+      description: >
+        Only the challenged player (player2) can accept a duel.
+        The duel must be pending, unanswered, and unexpired.
+        Acceptance records acceptedAt, but the duel remains pending
+        until both players are ready and a problem is selected.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Duel ID
+      responses:
+        '200':
+          description: Duel accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, acceptedAt]
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                    enum: [pending]
+                  acceptedAt:
+                    type: string
+                    format: date-time
+        '401':
+          description: Not authenticated
+        '403':
+          description: User is not the challenged player, or untrusted request origin
+        '404':
+          description: Duel not found
+        '409':
+          description: Duel expired, already accepted, or no longer pending
+        '500':
+          description: Internal server error
+
+  /duel/{id}/cancel:
+    post:
+      tags: [duel]
+      summary: Cancel an unanswered duel request
+      description: >
+        Either participant can cancel a pending duel request before
+        it has been accepted. Cancellation changes the duel status
+        to cancelled. Accepted, expired, active, and completed duels
+        cannot be cancelled through this endpoint.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Duel cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status]
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                    enum: [cancelled]
+        '401':
+          description: Not authenticated
+        '403':
+          description: User is not a participant, or untrusted request origin
+        '404':
+          description: Duel not found
+        '409':
+          description: Duel expired, already accepted, or no longer pending
+        '500':
+          description: Internal server error
+
+  /duel/{id}/ready:
+    post:
+      tags: [duel]
+      summary: Mark a participant as ready
+      description: >
+        After acceptance, either participant can mark themselves ready.
+        Readiness is idempotent; repeated requests leave the player
+        ready. Both players must be ready before starting the duel.
+        Marking both players ready does not automatically activate
+        the duel; the start endpoint must be called.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Readiness updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, player1Ready, player2Ready, bothReady]
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                    enum: [pending]
+                  player1Ready:
+                    type: boolean
+                  player2Ready:
+                    type: boolean
+                  bothReady:
+                    type: boolean
+        '401':
+          description: Not authenticated
+        '403':
+          description: User is not a participant, or untrusted request origin
+        '404':
+          description: Duel not found
+        '409':
+          description: Duel not accepted, expired, or no longer pending
+        '500':
+          description: Internal server error
+
+  /duel/{id}/start:
+    post:
+      tags: [duel]
+      summary: Start a duel after both players are ready
+      description: >
+        Either participant can start an accepted, unexpired duel
+        after both players have marked themselves ready.
+
+        The backend selects a random Codeforces problem matching
+        problemRating, excluding problems found among either
+        player's accepted submissions. The selected problem is
+        stored in problemId, status becomes active, and startedAt
+        records the start time.
+
+        Neither player may already be participating in another
+        active duel. Concurrent start requests cannot assign
+        different problems to the same duel.
+
+        Calling start on an already active duel returns its
+        existing state without selecting another problem.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Duel started or already active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuelState'
+        '401':
+          description: Not authenticated
+        '403':
+          description: User is not a participant, or untrusted request origin
+        '404':
+          description: Duel not found
+        '409':
+          description: >
+            Duel expired, not accepted, players not ready,
+            Codeforces handles changed, a player already has
+            an active duel, or no eligible problem was found
+        '502':
+          description: Codeforces API unavailable or returned an error
+        '500':
+          description: Internal server error
+
+  /duel/{id}:
+    get:
+      tags: [duel]
+      summary: Get the current state of a duel
+      description: >
+        Returns the current duel state, including participants,
+        problem rating, readiness, acceptance, expiration,
+        and the assigned Codeforces problem if the duel has started.
+        Only participants can access this endpoint.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Duel state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuelState'
+        '400':
+          description: Invalid duel ID
+        '401':
+          description: Not authenticated
+        '403':
+          description: User is not a participant
+        '404':
+          description: Duel not found
+        '500':
+          description: Internal server error
+
+  /duel/requests:
+    get:
+      tags: [duel]
+      summary: List current duel requests and active duels
+      description: >
+        Returns incoming pending requests, outgoing pending requests,
+        and active duels for the authenticated user.
+
+        Expired pending requests are excluded. Finished and
+        cancelled duels are excluded. Accepted duels that have
+        not yet started remain in the pending request lists.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Duel requests and active duels
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [incoming, outgoing, active]
+                properties:
+                  incoming:
+                    type: array
+                    description: Unexpired pending duels where the user is player2
+                    items:
+                      $ref: '#/components/schemas/DuelState'
+                  outgoing:
+                    type: array
+                    description: Unexpired pending duels where the user is player1
+                    items:
+                      $ref: '#/components/schemas/DuelState'
+                  active:
+                    type: array
+                    description: Active duels involving the user
+                    items:
+                      $ref: '#/components/schemas/DuelState'
+        '401':
+          description: Not authenticated
+        '500':
+          description: Internal server error
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    DuelState:
+      type: object
+      required:
+        - id
+        - player1Username
+        - player2Username
+        - status
+        - problemRating
+        - problemId
+        - player1Ready
+        - player2Ready
+        - acceptedAt
+        - expiresAt
+        - startedAt
+        - durationSeconds
+        - result
+      properties:
+        id:
+          type: string
+          pattern: '^[1-9][0-9]*$'
+          example: '42'
+        player1Username:
+          type: string
+          description: Challenger's registered site username
+          example: anna
+        player2Username:
+          type: string
+          description: Opponent's registered site username
+          example: boris
+        status:
+          type: string
+          enum: [pending, active, finished, cancelled]
+        problemRating:
+          type: integer
+          minimum: 800
+          maximum: 3500
+          multipleOf: 100
+          nullable: true
+          example: 1400
+        problemId:
+          type: string
+          nullable: true
+          description: >
+            Codeforces problem identifier, such as 1801B.
+            Null until the duel starts.
+          example: '1801B'
+        player1Ready:
+          type: boolean
+        player2Ready:
+          type: boolean
+        acceptedAt:
+          type: string
+          format: date-time
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        durationSeconds:
+          type: integer
+          description: Duel duration in seconds
+          example: 7200
+        result:
+          type: string
+          nullable: true
+          enum: [player1, player2, draw, null]

@@ -28,3 +28,19 @@ export function validateHistorySearch({oppUsername,problemNum,startDate,endDate}
     }
     return null;
 }
+
+export function validateCreate({oppUsername, problemRating}){
+    if(typeof oppUsername !== "string" || oppUsername.trim().length === 0){
+        return "invalid opponent username";
+    }
+
+    if(typeof problemRating !== "number" ||
+       !Number.isInteger(problemRating) ||
+       problemRating < 800 ||
+       problemRating > 3500 ||
+       problemRating % 100 !== 0){
+        return "invalid problem rating";
+    }
+
+    return null;
+}

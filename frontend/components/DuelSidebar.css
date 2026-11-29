@@ -1,0 +1,153 @@
+
+.duel-page-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.duel-page-main {
+    min-width: 0;
+}
+
+.duel-sidebar {
+    box-sizing: border-box;
+    border-left: 2px solid #444;
+    padding: 24px;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+    font-family: inherit;
+}
+
+.duel-sidebar h2 {
+    margin: 0 0 24px;
+    font-size: 1.4rem;
+}
+
+.duel-sidebar h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+}
+
+.duel-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.duel-create-form label {
+    font-size: 0.85rem;
+}
+
+.duel-sidebar input,
+.duel-sidebar select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.duel-sidebar select option {
+    color: #111;
+}
+
+.duel-sidebar button {
+    padding: 9px 12px;
+    cursor: pointer;
+    border-radius: 5px;
+    border: 1px solid #777;
+    font: inherit;
+}
+
+.duel-sidebar button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.duel-create-form > button {
+    margin-top: 6px;
+}
+
+.duel-list-section {
+    margin-bottom: 24px;
+}
+
+.duel-empty {
+    font-size: 0.85rem;
+    opacity: 0.6;
+}
+
+.duel-list-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 4px;
+    margin: 6px 0;
+    text-align: left;
+    background: transparent;
+    color: inherit;
+}
+
+.duel-list-item small {
+    opacity: 0.65;
+}
+
+.duel-list-item.selected {
+    outline: 2px solid #888;
+}
+
+.duel-detail {
+    border-top: 1px solid #777;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+.duel-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.duel-detail p {
+    margin: 8px 0;
+}
+
+.duel-detail > button {
+    margin: 6px 6px 6px 0;
+}
+
+.duel-readiness {
+    margin: 14px 0;
+}
+
+.duel-error,
+.duel-warning {
+    color: #e66;
+    font-size: 0.9rem;
+}
+
+.duel-active-info {
+    margin-top: 16px;
+}
+
+@media (max-width: 800px) {
+    .duel-page-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .duel-sidebar {
+        border-left: none;
+        border-top: 2px solid #444;
+        height: auto;
+        position: static;
+    }
+}
