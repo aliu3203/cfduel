@@ -1,6 +1,15 @@
 import pool from '../db.js';
 import { validateHistorySearch, validateCreate } from '../validation/duel.js';
-import { createDuel, DuelError } from '../services/duel.js';
+import {
+    createDuel,
+    DuelError,
+    acceptDuel,
+    cancelDuel,
+    readyDuel,
+    startDuel,
+    getDuelState,
+    getDuelRequests
+} from '../services/duel.js';
 
 export async function history(req, res) {
     const {oppUsername, problemNum, startDate, endDate} = req.query;
@@ -96,4 +105,59 @@ export async function create(req, res) {
             error: 'Server error'
         });
     }
+}
+
+async function handleDuelAction(req, res, action) {
+    try {
+        const result = await action(req.params.id, req.user.id);
+        return res.status(200).json(result);
+    } catch (err) {
+        if (err instanceof DuelError) {
+            return res.status(err.status).json({
+                error: err.message
+            });
+        }
+
+        console.error(err);
+        return res.status(500).json({
+            error: 'Server error'
+        });
+    }
+}
+
+export async function accept(req, res) {
+    return handleDuelAction(req, res, acceptDuel);
+}
+
+export async function cancel(req, res) {
+    return handleDuelAction(req, res, cancelDuel);
+}
+
+export async function ready(req, res) {
+    return handleDuelAction(req, res, readyDuel);
+}
+
+export async function start(req, res) {
+    return handleDuelAction(req, res, startDuel);
+}
+
+export async function detail(req, res) {
+    return handleDuelAction(req, res, getDuelState);
+}
+
+export async function requests(req, res) {
+    try {
+        const result = await getDuelRequests(req.user.id);
+        return res.status(200).json(result);
+    } catch (err) {
+    if (err instanceof DuelError) {
+        return res.status(err.status).json({ error: err.message });
+    }
+
+    console.error('DUEL ERROR:', err.stack || err);
+
+    return res.status(500).json({
+        error: 'Server error'
+    });
+}
 }
