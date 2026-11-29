@@ -1,11 +1,12 @@
-
 import { useState, useEffect } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+
 import LoginPage from "./LoginPage";
 import RegisterPage from "./RegisterPage";
 import HomePage from "./HomePage";
-import DuelHistory from './DuelHistory.jsx';
-import DuelSidebar from '../components/DuelSidebar.jsx';
-
+import DuelHistory from "./DuelHistory.jsx";
+import DuelSidebar from "../components/DuelSidebar.jsx";
+import DuelPage from "./DuelPage.jsx";
 
 export default function App() {
     const [page, setPage] = useState("login");
@@ -18,10 +19,10 @@ export default function App() {
             credentials: "include"
         })
             .then(res => res.ok ? res.json() : null)
-            .then(setUser) // set the user to res.json()
+            .then(setUser)
             .catch(console.error)
             .finally(() => setCheckingSession(false));
-    }, []); // run once on mount []
+    }, []);
 
     if (checkingSession) {
         return <p>Loading...</p>;
@@ -29,18 +30,35 @@ export default function App() {
 
     if (user) {
         return (
-            <div className="duel-page-layout">
-                <main className="duel-page-main">
-                    <HomePage
-                        user={user}
-                        onLogout={() => setUser(null)}
-                    >
-                        <DuelHistory />
-                    </HomePage>
-                </main>
+            <Routes>
+                <Route
+                    path="/"
+                    element={
+                        <div className="duel-page-layout">
+                            <main className="duel-page-main">
+                                <HomePage
+                                    user={user}
+                                    onLogout={() => setUser(null)}
+                                >
+                                    <DuelHistory />
+                                </HomePage>
+                            </main>
 
-                <DuelSidebar user={user} />
-            </div>
+                            <DuelSidebar user={user} />
+                        </div>
+                    }
+                />
+
+                <Route
+                    path="/duel/:id"
+                    element={<DuelPage user={user} />}
+                />
+
+                <Route
+                    path="*"
+                    element={<Navigate to="/" replace />}
+                />
+            </Routes>
         );
     }
 

@@ -1,5 +1,5 @@
 import { DuelError } from './duel.js';
-import { limitedFetch } from './codeforces.js';
+import { limitedFetch } from "./codeforces.js";
 // Get a problem that neither person has solved (selectDuelProblem)
 
 async function cfGet(path) {

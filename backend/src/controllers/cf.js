@@ -1,6 +1,6 @@
 import pool from '../db.js';
 import { randomBytes } from 'node:crypto';
-import { limitedFetch } from './codeforces.js';
+import { limitedFetch } from "../services/codeforces.js";;
 
 async function start (req, res) {
     const userId = req.user.id;
