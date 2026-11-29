@@ -1,6 +1,6 @@
 import pool from '../db.js';
 import { checkDuel } from './duelPoller.js';
-import { calcElo } from './elo.js';
+import { calcElo } from './calcElo.js';
 
 export async function setActiveDuels(sub){
     //get all the active duels and their players' hamdles
