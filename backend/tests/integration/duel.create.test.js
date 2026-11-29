@@ -1,3 +1,4 @@
+
 import { describe, test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +18,12 @@ before(async () => {
     }
 
     await pool.query('DROP TABLE IF EXISTS cf_verifications, duels, users CASCADE');
-    for (const file of ['001_users.sql', '002_duels.sql']) {
+    for (const file of [
+        '001_users.sql',
+        '002_duels.sql',
+        '003_cf_verifications.sql',
+        '004_duel_requests.sql'
+    ]) {
         const path = new URL(`../../migrations/${file}`, import.meta.url);
         await pool.query(fs.readFileSync(path, 'utf8'));
     }
@@ -60,7 +66,10 @@ async function login(username) {
 }
 
 function challenge(client, body) {
-    return client.post('/api/duel').set('Origin', ORIGIN).send(body);
+    return client.post('/api/duel').set('Origin', ORIGIN).send({
+        problemRating: 1400,
+        ...body
+    });
 }
 
 async function duelCount() {
@@ -89,6 +98,11 @@ describe('POST /duel', () => {
         assert.equal(duel.player2_ready, false);
         assert.equal(duel.started_at, null);
         assert.equal(duel.result, null);
+        assert.equal(duel.problem_rating, 1400);
+        assert.equal(duel.accepted_at, null);
+        assert.equal(duel.problem_id, null);
+        assert.ok(duel.expires_at instanceof Date);
+        assert.equal(res.body.expiresAt, duel.expires_at.toISOString());
     });
 
     test('stores the opponent username as registered, not as typed', async () => {
@@ -138,6 +152,29 @@ describe('POST /duel', () => {
         assert.equal(await duelCount(), countBefore);
     });
 
+    test('rejects invalid problem ratings', async () => {
+        const client = await login('anna');
+        const countBefore = await duelCount();
+
+        for (const problemRating of [
+            undefined, null, '1400', 1450, 700, 3600, 1400.5
+        ]) {
+            const res = await challenge(client, {
+                oppUsername: 'boris',
+                problemRating
+            });
+
+            assert.equal(
+                res.status,
+                400,
+                `rating ${problemRating}: ${JSON.stringify(res.body)}`
+            );
+            assert.equal(typeof res.body.error, 'string');
+        }
+
+        assert.equal(await duelCount(), countBefore);
+    });
+
     test('challenger without a linked Codeforces handle is forbidden', async () => {
         const client = await login('dave');
         const countBefore = await duelCount();
@@ -158,13 +195,19 @@ describe('POST /duel', () => {
         assert.equal(await duelCount(), countBefore);
     });
 
-    test('rejects a challenge while a pending or active duel exists between the pair', async () => {
+    test('rejects conflicting pending and active duels', async () => {
         await pool.query(`
-            INSERT INTO duels (player1_username, player2_username, status, started_at)
+            INSERT INTO duels (
+                player1_username, player2_username, status,
+                started_at, expires_at
+            )
             VALUES
-                ('carol', 'anna',  'pending', NULL),
-                ('boris', 'carol', 'active',  '2026-11-27T18:00:00Z')
+                ('carol', 'anna', 'pending', NULL,
+                 NOW() + INTERVAL '10 minutes'),
+                ('boris', 'carol', 'active',
+                 NOW() - INTERVAL '5 minutes', NULL)
         `);
+
         const countBefore = await duelCount();
 
         const anna = await login('anna');
@@ -172,14 +215,19 @@ describe('POST /duel', () => {
         const boris = await login('boris');
 
         const cases = [
-            [anna, 'carol'],  // reverse direction of a pending duel
-            [carol, 'anna'],  // same direction as a pending duel
-            [boris, 'carol'], // same direction as an active duel
-            [carol, 'boris'], // reverse direction of an active duel
+            [anna, 'carol'],  // Reverse direction of a pending duel
+            [carol, 'anna'],  // Same direction as a pending duel
+            [boris, 'carol'], // Challenger already in an active duel
+            [carol, 'boris']  // Challenger already in an active duel
         ];
+
         for (const [client, oppUsername] of cases) {
             const res = await challenge(client, { oppUsername });
-            assert.equal(res.status, 409, `challenge to ${oppUsername}`);
+            assert.equal(
+                res.status,
+                409,
+                `challenge to ${oppUsername}: ${JSON.stringify(res.body)}`
+            );
             assert.equal(typeof res.body.error, 'string');
         }
         assert.equal(await duelCount(), countBefore);
@@ -190,7 +238,7 @@ describe('POST /duel', () => {
         const res = await request(app)
             .post('/api/duel')
             .set('Origin', ORIGIN)
-            .send({ oppUsername: 'boris' });
+            .send({ oppUsername: 'boris', problemRating: 1400 });
 
         assert.equal(res.status, 401);
         assert.equal(await duelCount(), countBefore);

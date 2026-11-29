@@ -1,5 +1,6 @@
 import pool from '../db.js';
 import { validateHistorySearch, validateCreate } from '../validation/duel.js';
+import { createDuel, DuelError } from '../services/duel.js';
 
 export async function history(req, res) {
     const {oppUsername, problemNum, startDate, endDate} = req.query;
@@ -67,36 +68,32 @@ export async function history(req, res) {
 }
 
 export async function create(req, res) {
-    const {oppUsername} = req.body ?? {};
-    const error = validateCreate({oppUsername});
+    const error = validateCreate(req.body ?? {});
 
     if (error) {
         return res.status(400).json({ error });
     }
 
-    const client = await pool.connect();
-    try{
-        await client.query('BEGIN');
-        const { rows: UserInfo } = await client.query(
-            `SELECT username, cf_handle FROM users WHERE id=$1 FOR UPDATE
-            `,
-            [req.user.id]
+    try {
+        const { oppUsername, problemRating } = req.body;
+
+        const duel = await createDuel(
+            req.user.id,
+            oppUsername,
+            problemRating
         );
-        if( UserInfo.length === 0 ){
-            await client.query('ROLLBACK');
-            return res.status(401).json({error: 'Not authenticated'});
+
+        return res.status(201).json(duel);
+    } catch (err) {
+        if (err instanceof DuelError) {
+            return res.status(err.status).json({
+                error: err.message
+            });
         }
-        if( !UserInfo[0].cf_handle ){
-            await client.query('ROLLBACK');
-            return res.status(403).json({error: 'Codeforces account not linked'});
-        }
-    }
-    catch (err){
-        await client.query('ROLLBACK');
+
         console.error(err);
-        return res.status(500).json({ error: 'server error' });
-    }
-    finally{
-        client.release();
+        return res.status(500).json({
+            error: 'Server error'
+        });
     }
 }
