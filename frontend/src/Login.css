@@ -1,1 +1,81 @@
-/*  */
+/* Login form container */
+.login-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 400px;
+    margin: 80px auto;
+    padding: 32px;
+    background-color: rgba(128, 128, 128, 0.06);
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Username and password labels */
+.login-page label {
+    display: block;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Input fields */
+.login-page input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    font-size: 15px;
+    color: inherit;
+    background-color: transparent;
+    border: 1px solid #999;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+/* Input focus */
+.login-page input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+/* Login button */
+.login-page button {
+    width: 100%;
+    padding: 12px;
+    background-color: #2563eb;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.login-page button:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+.login-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Error message */
+.login-page .login-error {
+    margin-top: 16px;
+    color: #dc2626;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Mobile screens */
+@media (max-width: 480px) {
+    .login-page {
+        margin: 32px auto;
+        padding: 24px;
+    }
+}

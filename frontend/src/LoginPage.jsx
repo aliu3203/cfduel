@@ -1,4 +1,6 @@
 import { useState } from "react";
+import "./LoginPage.css";
+
 
 function UsernameBox({ username, setUsername }) {
     return (
@@ -48,7 +50,7 @@ export default function LoginPage({ onLogin }) {
         setLoading(true);
 
         try {
-            const response = await fetch("http://localhost:3000/auth/login", {
+            const response = await fetch(`/api/auth/login`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -73,7 +75,7 @@ export default function LoginPage({ onLogin }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="login-page" onSubmit={handleSubmit}>
             <UsernameBox
                 username={username}
                 setUsername={setUsername}
@@ -84,7 +86,7 @@ export default function LoginPage({ onLogin }) {
             />
             <LoginButton loading={loading} />
 
-            {error && <p>{error}</p>}
+            {error && <p className="login-page">{error}</p>}
         </form>
     );
 }

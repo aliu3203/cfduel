@@ -1,3 +1,22 @@
+//make sure that each api request is spaced by 2.1s
+const INTERVAL = 2100; //2.1 seconds between every request because codeforce website stipulated that we can only make 1 req per 2 secs
+
+let nextReq = 0;
+let queue = Promise.resolve();
+export function limitedFetch(url, opt = {}){
+    const request = queue.then(async () => {
+        //only allow to request every 2.1s
+        const wait = Math.max(0,nextReq - Date.now());
+        if(wait !== 0){
+            await new Promise(resolve => setTimeout(resolve,wait));
+        }
+        nextReq = Date.now() + INTERVAL;
+        return fetch(url,opt);
+    });
+    queue = request.then(()=>undefined, ()=>undefined); //promise is fulfilled regardless of success or not
+    return request;
+}
+
 // Talks to the Codeforces API to find out when a user solved a duel problem.
 
 const PROBLEM_ID_RE = /^(?<contestId>\d+)(?<index>[A-Z]\d*)$/;
@@ -6,7 +25,7 @@ const PROBLEM_ID_RE = /^(?<contestId>\d+)(?<index>[A-Z]\d*)$/;
 const RECENT_SUBMISSIONS_TO_CHECK = 100;
 
 // Give up on a request after this long, so one slow reply can't hold up every duel.
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 10_000;
 
 // Splits a problem ID like "1850A" into its contest number and problem letter.
 function parseProblemId(problemId) {
@@ -60,7 +79,7 @@ export async function getEarliestSubmission(handle, problemId, startTime) {
     url.searchParams.set('from', '1');
     url.searchParams.set('count', String(RECENT_SUBMISSIONS_TO_CHECK));
 
-    const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const response = await limitedFetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
     let body;
     try {
