@@ -100,7 +100,7 @@ psql -d cfduel -v ON_ERROR_STOP=1 -f seed.sql                                   
 docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < seed.sql  # Windows
 ```
 
-It is safe to run more than once: it resets these accounts' passwords and only adds the sample duels the first time. None of the accounts have a Codeforces handle linked.
+It is safe to run more than once: it resets these accounts' passwords and only adds the sample duels the first time. Each account has a real Codeforces handle linked, so they can start duels right away.
 
 **Never run `seed.sql` against a production or shared database.** The passwords are public.
 
@@ -113,6 +113,46 @@ npm start                     # http://localhost:3000
 ```
 
 The API is documented in [`docs/openapi.yaml`](docs/openapi.yaml).
+
+While the server is running, it checks active duels against Codeforces every 5 seconds and ends a duel as soon as a player solves the problem or the time limit (2 hours) runs out, updating both players' ratings.
+
+### Testing duels without Codeforces (local development only)
+
+To finish a duel without submitting real solutions on Codeforces, start the server in mock mode:
+
+```bash
+npm run dev:mock              # same as npm start, but duel results come from fake submissions
+```
+
+Set up and start a duel in the UI as usual (for example `alice` vs `bob`). Starting a duel still picks a problem using the real Codeforces API. Then fake a submission for one of the players:
+
+```bash
+curl -X POST localhost:3000/api/dev/mock-submission \
+  -H 'Origin: http://localhost:5173' -H 'Content-Type: application/json' \
+  -d '{"username":"bob"}'
+```
+
+The `Origin` header is required; without it the request is rejected with a 403. The submission goes to the problem of that player's active duel, and the duel ends within about 5 seconds.
+
+| To test                                  | Request body                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| An accepted solve (the player wins)      | `{"username":"bob"}`                                                         |
+| A wrong answer (doesn't count)           | `{"username":"bob","verdict":"WRONG_ANSWER"}`                                |
+| A submission still being judged          | `{"username":"bob","verdict":"TESTING"}`, then send `OK` or `WRONG_ANSWER` for `bob` to finish judging it |
+| A submission at a specific time          | `{"username":"bob","at":"2026-11-29T20:15:00Z"}` (same second for both players = draw; after the time limit = doesn't count) |
+
+```bash
+curl localhost:3000/api/dev/mock-submissions                                          # list fake submissions
+curl -X DELETE localhost:3000/api/dev/mock-submissions -H 'Origin: http://localhost:5173'  # clear them
+```
+
+To test a duel running out of time without waiting 2 hours, shorten the active duel's time limit:
+
+```sql
+UPDATE duels SET duration_seconds = 60 WHERE status = 'active';
+```
+
+Fake submissions are kept in memory and disappear when the server restarts. The `/api/dev` routes only exist in mock mode, and the server refuses to start with `CF_MOCK=1` when `NODE_ENV=production`. See [`backend/src/routes/dev.js`](backend/src/routes/dev.js) for details.
 
 ### Running tests
 

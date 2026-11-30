@@ -1,7 +1,19 @@
 import app from './app.js';
 import { setActiveDuels } from './services/duelComplete.js';
+import { cfMockEnabled, getMockSubmission } from './services/codeforcesMock.js';
 
 const port = process.env.PORT || 3000;
+
+if (process.env.CF_MOCK === '1' && !cfMockEnabled) {
+    throw new Error('CF_MOCK=1 is not allowed when NODE_ENV=production');
+}
+
+// With CF_MOCK=1, duel results come from fake submissions (POST /api/dev/mock-submission)
+// instead of Codeforces. Otherwise setActiveDuels uses the real Codeforces lookup.
+const getSubmission = cfMockEnabled ? getMockSubmission : undefined;
+if (cfMockEnabled) {
+    console.log('CF_MOCK=1: duel results come from /api/dev/mock-submission, not Codeforces');
+}
 
 let running = false;
 async function pollDuels(){
@@ -10,7 +22,7 @@ async function pollDuels(){
     }
     running = true;
     try{
-        await setActiveDuels();
+        await setActiveDuels(getSubmission);
     } catch(err){
         console.error(err);
     }
