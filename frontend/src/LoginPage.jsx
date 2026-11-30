@@ -1,4 +1,6 @@
 import { useState } from "react";
+import "./LoginPage.css";
+
 
 function UsernameBox({ username, setUsername }) {
     return (
@@ -73,7 +75,7 @@ export default function LoginPage({ onLogin }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="login-page" onSubmit={handleSubmit}>
             <UsernameBox
                 username={username}
                 setUsername={setUsername}
@@ -84,7 +86,7 @@ export default function LoginPage({ onLogin }) {
             />
             <LoginButton loading={loading} />
 
-            {error && <p>{error}</p>}
+            {error && <p className="login-page">{error}</p>}
         </form>
     );
 }
