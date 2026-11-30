@@ -7,7 +7,7 @@ import request from 'supertest';
 process.env.CF_MOCK = '1';
 const { default: app } = await import('../../src/app.js');
 const { default: pool } = await import('../../src/db.js');
-const { pollActiveDuels } = await import('../../src/services/duelPoller.js');
+const { setActiveDuels } = await import('../../src/services/duelComplete.js');
 const { getMockSubmission, clearMockSubmissions } = await import('../../src/services/codeforcesMock.js');
 
 const ORIGIN = process.env.FRONTEND_ORIGIN;
@@ -72,7 +72,7 @@ describe('POST /api/dev/mock-submission', () => {
         assert.equal(res.body.handle, 'boris_cf');
         assert.equal(res.body.problemId, '1850A');
 
-        await pollActiveDuels({ getSubmission: getMockSubmission });
+        await setActiveDuels(getMockSubmission);
 
         const { rows } = await pool.query('SELECT status, result FROM duels WHERE id = $1', [duelId]);
         assert.deepEqual(rows[0], { status: 'finished', result: 'player2' });

@@ -1,11 +1,12 @@
 import { DuelError } from './duel.js';
+import { limitedFetch } from './codeforces.js';
 // Get a problem that neither person has solved (selectDuelProblem)
 
 async function cfGet(path) {
     let response;
 
     try {
-        response = await fetch(`https://codeforces.com/api/${path}`);
+        response = await limitedFetch(`https://codeforces.com/api/${path}`);
     } catch {
         throw new DuelError(502, 'Codeforces is unavailable');
     }

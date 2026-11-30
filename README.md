@@ -114,7 +114,7 @@ npm start                     # http://localhost:3000
 
 The API is documented in [`docs/openapi.yaml`](docs/openapi.yaml).
 
-While the server is running, it checks active duels against Codeforces every 10 seconds and ends a duel as soon as a player solves the problem or the time limit (2 hours) runs out.
+While the server is running, it checks active duels against Codeforces every 5 seconds and ends a duel as soon as a player solves the problem or the time limit (2 hours) runs out, updating both players' ratings.
 
 ### Testing duels without Codeforces (local development only)
 
@@ -132,7 +132,7 @@ curl -X POST localhost:3000/api/dev/mock-submission \
   -d '{"username":"bob"}'
 ```
 
-The `Origin` header is required; without it the request is rejected with a 403. The submission goes to the problem of that player's active duel, and the duel ends within about 10 seconds.
+The `Origin` header is required; without it the request is rejected with a 403. The submission goes to the problem of that player's active duel, and the duel ends within about 5 seconds.
 
 | To test                                  | Request body                                                                 |
 | ---------------------------------------- | ---------------------------------------------------------------------------- |

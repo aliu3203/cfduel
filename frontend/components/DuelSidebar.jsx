@@ -58,6 +58,14 @@ export default function DuelSidebar({ user }) {
         const timer = setInterval(() => refresh(), 5000);
         return () => clearInterval(timer);
     }, [selectedId]);
+
+
+    //refresh the countdown every second
+    const [now, setNow] = useState(Date.now());
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, []);
     
     async function createChallenge(e) {
         e.preventDefault();
@@ -143,6 +151,12 @@ export default function DuelSidebar({ user }) {
         if (!selectedDuel) return null;
 
         const d = selectedDuel;
+        const remainingSeconds = d.startedAt? Math.max(0, Math.ceil(new Date(d.startedAt).getTime()/1000 + d.durationSeconds - now/1000)) : 0;
+        const hours = Math.floor(remainingSeconds / 3600);
+        const minutes = Math.floor((remainingSeconds % 3600) / 60);
+        const seconds = remainingSeconds % 60;
+        const countdown = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
         const username = user.username.toLowerCase();
 
         const isChallenger =
@@ -183,6 +197,12 @@ export default function DuelSidebar({ user }) {
                 <p>{d.player1Username} vs {d.player2Username}</p>
                 <p>Rating: {d.problemRating}</p>
                 <p>Status: {d.status}</p>
+                {d.status === 'finished' && (
+                    <div className='duel-result'>
+                        <h3>Match Ended</h3>
+                        {d.result === 'draw' ? (<p>It's a draw</p>) : (<p>Winner: {d.result === 'player1' ? d.player1Username : d.player2Username}</p>)}
+                    </div>
+                )}
 
                 {expired && pending && (
                     <p className="duel-warning">Request expired</p>
@@ -246,6 +266,7 @@ export default function DuelSidebar({ user }) {
                                 d.startedAt
                             ).toLocaleTimeString()}
                         </p>
+                        <p>Time remaining: {countdown}</p>
                         <a
                             href={codeforcesProblemURL(d.problemId)}
                             target="_blank"
