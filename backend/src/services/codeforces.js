@@ -6,7 +6,7 @@ let queue = Promise.resolve();
 export function limitedFetch(url, opt = {}){
     const request = queue.then(async () => {
         //only allow to request every 2.1s
-        const wait = Math.max(0,nextReq = Date.now());
+        const wait = Math.max(0,nextReq - Date.now());
         if(wait !== 0){
             await new Promise(resolve => setTimeout(resolve,wait));
         }
