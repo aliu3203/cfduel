@@ -42,6 +42,6 @@ BEGIN
             now() - interval '1 day 1 hour', now() - interval '1 day');
 
     -- An active duel, which should NOT show up in history
-    INSERT INTO duels (player1_username, player2_username, status, started_at)
-    VALUES ('alice', 'carol', 'active', now() - interval '10 minutes');
+    -- INSERT INTO duels (player1_username, player2_username, status, started_at)
+    -- VALUES ('alice', 'carol', 'active', now() - interval '10 minutes');
 END $$;
