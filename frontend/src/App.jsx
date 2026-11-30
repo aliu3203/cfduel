@@ -35,7 +35,7 @@ export default function App() {
                         user={user}
                         onLogout={() => setUser(null)}
                     >
-                        <DuelHistory />
+                        <DuelHistory user={user}/>
                     </HomePage>
                 </main>
 
