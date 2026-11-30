@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node --env-file=.env src/server.js",
+    "dev:mock": "CF_MOCK=1 node --env-file=.env src/server.js",
     "test": "node --env-file-if-exists=.env.test --test --test-concurrency=1 \"tests/**/*.js\"",
     "test:unit": "node --test \"tests/unit/**/*.js\"",
     "test:integration": "node --env-file-if-exists=.env.test --test --test-concurrency=1 \"tests/integration/**/*.js\""
