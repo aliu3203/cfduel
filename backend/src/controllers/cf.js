@@ -1,5 +1,6 @@
 import pool from '../db.js';
 import { randomBytes } from 'node:crypto';
+import { limitedFetch } from '../services/codeforces.js';
 
 async function start (req, res) {
     const userId = req.user.id;
@@ -102,7 +103,7 @@ async function confirm(req, res) {
         let cfQuery;
 
         try {
-            cfQuery = await fetch(
+            cfQuery = await limitedFetch(
                 `https://codeforces.com/api/user.info?handles=${encodeURIComponent(targetrows[0].cf_handle)}`,
                 { signal: AbortSignal.timeout(8000) }
             );
