@@ -1,0 +1,88 @@
+
+/* Duel history container */
+.duel-history {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+.duel-history h1 {
+    margin-bottom: 24px;
+    font-size: 28px;
+    text-align: center;
+}
+
+/* Search inputs */
+.duel-history > input,
+.duel-history label input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin: 8px 0 16px;
+    padding: 12px;
+    font-size: 15px;
+    color: inherit;
+    background-color: transparent;
+    border: 1px solid #999;
+    border-radius: 6px;
+}
+
+.duel-history label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.duel-history input:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+/* Search button */
+.duel-history > button {
+    padding: 12px 24px;
+    margin-bottom: 24px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.duel-history > button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Individual duel records */
+.duel-history-card {
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: 10px;
+    color: #1f2937;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.duel-history-card p {
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.duel-history-card p:first-child {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Mobile screens */
+@media (max-width: 600px) {
+    .duel-history {
+        padding: 16px;
+        margin: 20px auto;
+    }
+
+    .duel-history > button {
+        width: 100%;
+    }
+}

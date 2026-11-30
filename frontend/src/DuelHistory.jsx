@@ -55,7 +55,7 @@ export default function DuelHistory({user}) {
 
 
     return(
-        <div>
+        <div className="duel-history">
             <h1>Duel History</h1>
 
             <input
@@ -118,7 +118,7 @@ export default function DuelHistory({user}) {
                 const player1_ELO = record.player1_old_elo != null && record.player1_rating_delta != null ? record.player1_old_elo + record.player1_rating_delta : "N/A";
                 const player2_ELO = record.player2_old_elo != null && record.player2_rating_delta != null ? record.player2_old_elo + record.player2_rating_delta : "N/A";
                 return(
-                <div key={record.id} style={{backgroundColor:color}}>
+                <div key={record.id} className="duel-history-card" style={{backgroundColor:color}}>
                     <p>{record.player1_username} ELO: {player1_ELO} vs. {record.player2_username} ELO: {player2_ELO}</p>
                     <p>Opponent: {record.opp_username || "N/A"}</p>
                     <p>Problem: {record.problem_id || "N/A"}</p>
