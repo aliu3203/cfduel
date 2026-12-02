@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./LoginPage.css";
+import "./Login.css";
 
 
 function UsernameBox({ username, setUsername }) {
