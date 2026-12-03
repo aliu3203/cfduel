@@ -33,6 +33,7 @@ psql -d cfduel -v ON_ERROR_STOP=1 -f migrations/001_users.sql
 psql -d cfduel -v ON_ERROR_STOP=1 -f migrations/002_duels.sql
 psql -d cfduel -v ON_ERROR_STOP=1 -f migrations/003_cf_verifications.sql
 psql -d cfduel -v ON_ERROR_STOP=1 -f migrations/004_duel_requests.sql
+psql -d cfduel -v ON_ERROR_STOP=1 -f migrations/005_messages.sql
 ```
 
 #### Windows
@@ -47,6 +48,7 @@ docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < m
 docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < migrations/002_duels.sql
 docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < migrations/003_cf_verifications.sql
 docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < migrations/004_duel_requests.sql
+docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < migrations/005_messages.sql
 ```
 
 After copying .env.example to .env, set JWT_SECRET to a randomly generated secret. The backend will not start without it.
