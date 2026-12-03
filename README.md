@@ -194,3 +194,17 @@ cd backend
 docker start cfduel-postgres
 node --watch --env-file=.env src/server.js  # --watch to restart on change
 ```
+
+## Playwright end-to-end tests
+
+The login and duel history tests use Alice's sample account and finished duels. Complete the [backend setup](#setup), then load [the sample data](#dev-accounts-local-development-only) into your local `cfduel` database using the command for your platform.
+
+Start the backend with `npm start` in `backend/` and the frontend with `npm run dev` in `frontend/`. Keep both running. The tests open `http://localhost:5173`, so make sure Vite is listening on that port and `FRONTEND_ORIGIN` in `backend/.env` is set to `http://localhost:5173`.
+
+In a separate terminal, run these commands from the repository root.
+
+```bash
+npm ci
+npx playwright install chromium
+npx playwright test --project=chromium
+```
