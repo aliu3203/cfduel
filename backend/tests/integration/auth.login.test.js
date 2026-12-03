@@ -36,7 +36,7 @@ before(async () => {
         throw new Error(`refusing to wipe "${rows[0].db}": use a database ending in _test`);
     }
     await pool.query(
-        'DROP TABLE IF EXISTS cf_verifications, duels, users'
+        'DROP TABLE IF EXISTS messages, cf_verifications, duels, users CASCADE'
     );
     const migration = new URL('../../migrations/001_users.sql', import.meta.url);
     await pool.query(fs.readFileSync(migration, 'utf8'));

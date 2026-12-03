@@ -9,7 +9,7 @@ before(async () => {
 
     if (!rows[0].db.endsWith('_test')) {throw new Error('use a database ending with _test');}
     //drop dependencies
-    await pool.query('DROP TABLE IF EXISTS cf_verifications, duels, users CASCADE');
+    await pool.query('DROP TABLE IF EXISTS messages, cf_verifications, duels, users CASCADE');
 
     // apply user before duel
     const usersMigration = new URL('../../migrations/001_users.sql',import.meta.url);

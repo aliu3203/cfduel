@@ -22,7 +22,7 @@ before(async () => {
     }
 
     await pool.query(
-        'DROP TABLE IF EXISTS cf_verifications, duels, users CASCADE'
+        'DROP TABLE IF EXISTS messages, cf_verifications, duels, users CASCADE'
     );
 
     for (const file of [

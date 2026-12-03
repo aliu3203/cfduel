@@ -17,7 +17,7 @@ before(async () => {
         throw new Error('use a database ending with _test');
     }
 
-    await pool.query('DROP TABLE IF EXISTS cf_verifications, duels, users CASCADE');
+    await pool.query('DROP TABLE IF EXISTS messages, cf_verifications, duels, users CASCADE');
     for (const file of [
         '001_users.sql',
         '002_duels.sql',
