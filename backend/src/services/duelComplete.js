@@ -25,6 +25,7 @@ export async function setActiveDuels(sub){
                 continue;
             }
             else{
+                /* ai-assisted implementation*/
                 const client = await pool.connect();
 
                 try{

@@ -6,7 +6,7 @@ import app from '../../src/app.js';
 import pool from '../../src/db.js';
 import bcrypt from 'bcrypt';
 let passwordHash;
-
+/* ai-assisted implementation, before function below*/
 before(async () => {
     const { rows } = await pool.query('SELECT current_database() AS db');
 
@@ -42,6 +42,7 @@ beforeEach(async () => {
     `,[passwordHash]);
     
     //insert duels
+    /* ai-assisted implementation, test duels generated*/
     await pool.query(`
         INSERT INTO duels 
             (player1_username,player2_username,status,
@@ -95,7 +96,7 @@ beforeEach(async () => {
 });
 
 after(() => pool.end());
-
+/* ai-assisted implementation, login function below*/
 async function login(username) {
     const client = request.agent(app);
 
@@ -112,7 +113,7 @@ async function login(username) {
 describe('GET /duel/history', () => {
 
     //acceptance criterion A, player that has never played a game
-
+    /* ai-assisted implementation, just this test function below*/
     test('player that hasnt played', async () => {
         const client = await login('lana');
         const res = await client.get('/api/duel/history');

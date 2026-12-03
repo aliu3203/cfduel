@@ -48,6 +48,7 @@ export async function history(req, res) {
         }
 
         //optional filters: opponent username, problem number, start/end date
+        /* ai-assisted implementation, this query below*/
         const { rows: DuelInfo } = await pool.query(
             `SELECT duels.*, opp.username AS opp_username FROM duels
             JOIN users as opp

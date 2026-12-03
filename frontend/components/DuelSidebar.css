@@ -1,4 +1,4 @@
-
+/* ai-assisted implementation*/
 .duel-page-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
