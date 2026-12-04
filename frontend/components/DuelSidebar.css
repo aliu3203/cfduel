@@ -1,4 +1,10 @@
-/* ai-assisted implementation*/
+/* ai-assisted implementation by Shau-Heng Hsu
+Prompt: please generate a css for my DuelSidebar.jsx file
+Reflection: with limited webpage development experience,
+I would not have been able to create this css file.
+AI helped us with the css file so that the UI would not be uncomfortable for the users.
+AI also made sure that each part has a distinct style by adding class names and giving each class a different design.
+*/
 .duel-page-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
