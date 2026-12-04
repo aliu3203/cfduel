@@ -67,6 +67,14 @@ async function start (req, res) {
     }
 }
 
+// Sanjay: This code was AI-assisted.
+// [GenAI Use] Prompt:
+// Implement Codeforces handle verification by checking the user's
+// Codeforces first name against a generated verification code.
+// Handle expired codes, API errors, and concurrent verification
+// requests using a PostgreSQL transaction.
+// [GenAI Use] LLM Response Start (Parts were generated/modified)
+
 async function confirm(req, res) {
     const userId = req.user.id;
 
@@ -79,7 +87,8 @@ async function confirm(req, res) {
         if (userrows.length === 0) {
             return res.status(404).json({ error: "User not found" });
         }
-
+        
+        // added this myself for anti-SQL injection
         const { rows: targetrows } = await pool.query(
             `SELECT expires_at, cf_handle, cf_code
              FROM cf_verifications
@@ -104,7 +113,7 @@ async function confirm(req, res) {
 
         try {
             cfQuery = await limitedFetch(
-                `https://codeforces.com/api/user.info?handles=${encodeURIComponent(targetrows[0].cf_handle)}`,
+                `https://codeforces.com/api/user.info?handles=${encodeURIComponent(targetrows[0].cf_handle)}`, // AI assisted, need to learn what encodeURIcomponent does
                 { signal: AbortSignal.timeout(8000) }
             );
         } catch (err) {
@@ -151,6 +160,7 @@ async function confirm(req, res) {
         const client = await pool.connect();
 
         try {
+            // AI assisted: didn't understand the need to lock the transaction (detailed in the reflection)
             await client.query('BEGIN');
 
             // Lock the pending verification to prevent concurrent changes
@@ -242,5 +252,7 @@ async function confirm(req, res) {
         return res.status(500).json({ error: 'Internal server error' });
     }
 }
+
+// Reflection: 
 
 export {start, confirm};

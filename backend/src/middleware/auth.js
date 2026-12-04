@@ -6,7 +6,11 @@ if (!process.env.JWT_SECRET) {
 }
 
 function requireAuth(req, res, next) {
-    const token = req.cookies?.token;
+    // Sanjay [GenAI Use] Prompt: Help debug why accessing req.cookies.token
+    // fails when cookies are undefined
+    // [GenAI Use] Response: Use optional chaining (req.cookies?.token).
+    // [GenAI Use] Reflection: I applied the fix to handle requests without cookies, non-null character here
+    const token = req.cookies?.token; 
     // cookie is required
     if (!token) {
         return res.status(401).json({ error: "Not authenticated" });

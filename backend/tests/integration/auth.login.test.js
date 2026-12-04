@@ -80,6 +80,9 @@ describe('POST /auth/login', () => {
         assert.equal(res.status, 401);
     });
 
+    // Sanjay GEN AI USE: 
+    // Generate tests for the JWT cookie and CORS middleware.
+    // Assert that good responses are checked with 200, and 4XX for bad requests.
     // JWT TESTS
     test('successful login issues a JWT cookie', async () => {
         const res = await login({
@@ -171,4 +174,7 @@ describe('POST /auth/login', () => {
         assert.equal(res.status, 403);
     });
 
+    // End AI Usage
+    // The untrusted origin check was important for the CORS middleware. 
+    // With the created helper functions, the tests were much cleaner to write.
 });

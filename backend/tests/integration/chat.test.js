@@ -1,6 +1,18 @@
+// Joshua Ye
+
+// [GenAI Usage] Prompt: Write tests for the chat GET and POST requests. 
+// Check that POST adds a message to the database, and that GET retrieves the 10 last messages
+// sorted from oldest to newest. Test that both requests fail if user is not first authenticated.
+// [GenAI Usage] LLM Output: The agent wrote this entire file.
+// [GenAI Usage] Reflection: After reading generated cases, I confirmed that the file properly tests the chat as I intended. 
+// Some things to note: with earlier discussion context, the model also created tests for message length of 500 chars, 
+// which I forgot about in my prompt. As expected, the tables are first dropped, so local testing database does 
+// not interfere between tests. The LLM also wrote more boundary cases, which strengthens the tests.
+
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { describe, test, before, beforeEach, after } from 'node:test';
+import { describe, test, before, beforeEach, afterEach, after, mock } from 'node:test';
 import bcrypt from 'bcrypt';
 import request from 'supertest';
 
@@ -10,6 +22,10 @@ import pool from '../../src/db.js';
 const ORIGIN = process.env.FRONTEND_ORIGIN;
 const PASSWORD = 'test-pass';
 let passwordHash;
+
+// Fake clock for Date.now(), used by the rate limiter.
+// It only moves when a test calls mock.timers.tick(ms).
+let fakeNow = Date.now();
 
 // ---------- setup ----------
 
@@ -34,6 +50,12 @@ before(async () => {
 });
 
 beforeEach(async () => {
+    // The rate limiter remembers each user's last send for the whole file, and user ids
+    // restart at 1 in every test. Starting each test a minute after the previous one
+    // means no test is rate-limited by sends from an earlier test.
+    fakeNow += 60_000;
+    mock.timers.enable({ apis: ['Date'], now: fakeNow });
+
     // every test starts with the same two users and no messages
     await pool.query('TRUNCATE messages, users RESTART IDENTITY CASCADE');
     await pool.query(
@@ -43,6 +65,8 @@ beforeEach(async () => {
         [passwordHash]
     );
 });
+
+afterEach(() => mock.timers.reset());
 
 after(() => pool.end());
 
@@ -224,5 +248,89 @@ describe('POST /api/chat', () => {
 
         assert.equal(res.status, 403);
         assert.deepEqual(await storedMessages(), []);
+    });
+});
+
+// Joshua Ye
+// [GenAI Usage] Prompt: Add tests to chat.test.js for message rate limiting. In particular, check the 499/500 ms acceptance boundary, 
+// and that rejected attempts don't initiate a wait period. Propose and implement any further tests that I may have missed.
+
+// [GenAI Usage] LLM Response Start
+// [GenAI Usage] I added 5 rate-limit tests to chat.test.js, in a new POST /api/chat rate limit block at the end. 
+// [GenAI Usage] The tests:
+// [GenAI Usage] A second message within 500ms gets 429 with an error string, and only the first message is stored.
+// [GenAI Usage] After 499ms a message is still rejected; at exactly 500ms it's accepted.
+// [GenAI Usage] A rejected attempt doesn't restart the wait. The next allowed time is counted from the last accepted message.
+// [GenAI Usage] Each user has their own limit: alice sending doesn't block bob.
+// [GenAI Usage] GETs aren't limited.
+// [GenAI Usage] LLM Response End
+
+// [GenAI Usage] The agent generated all the code below with this prompt, and modified the imports and boilerplate as necessary.
+// [GenAI Usage] Reflection: After reading through the generated tests, everything was as I requested. 
+// The agent also created some extra tests, which upon reflection were good to have and made my tests more thorough. 
+// One thing I also noted was that the LLM implemented the tests using a fake timer, which is as expected. We don't want timer-based tests 
+// to unnecessarily stall.
+
+// ---------- rate limit ----------
+// Date.now() is frozen by the fake clock, so requests within a test happen at the
+// same instant unless the test calls mock.timers.tick(ms).
+
+describe('POST /api/chat rate limit', () => {
+
+    test('rejects a second message sent within 500ms, and stores only the first', async () => {
+        const alice = await login('alice');
+
+        const first = await send(alice, { content: 'one' });
+        const second = await send(alice, { content: 'two' });
+
+        assert.equal(first.status, 201);
+        assert.equal(second.status, 429);
+        assert.equal(typeof second.body.error, 'string');
+        assert.deepEqual(await storedMessages(), [
+            { username: 'alice', content: 'one' },
+        ]);
+    });
+
+    test('allows a message again once 500ms have passed', async () => {
+        const alice = await login('alice');
+
+        assert.equal((await send(alice, { content: 'one' })).status, 201);
+
+        mock.timers.tick(499);
+        assert.equal((await send(alice, { content: 'too soon' })).status, 429);
+
+        mock.timers.tick(1);   // exactly 500ms after the first message
+        assert.equal((await send(alice, { content: 'two' })).status, 201);
+
+        assert.deepEqual((await storedMessages()).map(m => m.content), ['one', 'two']);
+    });
+
+    test('rejected messages do not restart the wait', async () => {
+        const alice = await login('alice');
+
+        assert.equal((await send(alice, { content: 'one' })).status, 201);
+
+        mock.timers.tick(300);
+        assert.equal((await send(alice, { content: 'spam' })).status, 429);
+
+        // 500ms after the last *accepted* message, even though a rejected one came 200ms ago
+        mock.timers.tick(200);
+        assert.equal((await send(alice, { content: 'two' })).status, 201);
+    });
+
+    test('limits each user separately', async () => {
+        const alice = await login('alice');
+        const bob = await login('bob');
+
+        assert.equal((await send(alice, { content: 'from alice' })).status, 201);
+        assert.equal((await send(bob, { content: 'from bob' })).status, 201);
+    });
+
+    test('does not limit reading messages', async () => {
+        const alice = await login('alice');
+
+        for (let i = 0; i < 3; i++) {
+            assert.equal((await alice.get('/api/chat')).status, 200);
+        }
     });
 });

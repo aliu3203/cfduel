@@ -11,6 +11,11 @@ const ORIGIN = process.env.FRONTEND_ORIGIN;
 const PASSWORD = 'test-pass';
 let passwordHash;
 
+// Sanjay Gen AI Use:
+// Use the previous test file [previous test] as a reference. Use the 
+// previously used database setup to start your tests, do not make a new table if one already exists. 
+// Create tests to verify state AFTER both states are ready, as detailed in my state diagram.
+// Make sure to swap Codeforces API with a test double 
 before(async () => {
     const { rows } = await pool.query('SELECT current_database() AS db');
     if (!rows[0].db.endsWith('_test')) {
@@ -396,3 +401,8 @@ describe('Duel state authentication', () => {
         assert.equal(res.status, 401);
     });
 });
+
+// End AI use
+// Reflection: 
+// The AI added a test double, a stub in this case, to ensure that requests weren't going straight to Codeforces.
+// This 

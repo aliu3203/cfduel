@@ -1,5 +1,16 @@
 node_modules/
 .env
 .env.test
+# [GenAI Use] Andrew Prompt: Add mac additional files to gitignore
+# [GenAI Use] LLM Start
 .DS_Store
+# [GenAI Use] LLM End
+# [GenAI Use] Reflection: it did it's job nicely
 dist/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

@@ -1,0 +1,123 @@
+/* Written by Joshua Ye
+   [GenAI Use] Prompt: help me write Chat.css to make the chatbox look a bit nicer
+   [GenAI Use] LLM Agent created this entire .css file
+   [GenAI Use] LLM Message Output:
+I've written the chat styles and hooked them up. The test build stopped on line 3 of Chat.jsx, import '.', which looks like a half-typed import you're working on right now. I added import './Chat.css'; on line 2, so if line 3 was going to be that, just delete it. Everything else built.
+
+Chat.css matches the grey borders and transparent inputs of DuelSidebar:
+
+Message window: no list numbers, and a fixed height of 260px. It scrolls instead of pushing the page down, and long words wrap.
+Usernames: bold, with the message text after them, instead of alice: hi.
+Input and Send button: on one row, with the input taking the remaining width.
+Empty and disabled states: a dimmed "No messages yet" placeholder, and a dimmed disabled button.
+Changes in Chat.jsx (the CSS needs these to apply):
+
+Added the import './Chat.css'; line.
+Added classNames, plus a "Global chat" heading.
+Usernames are now wrapped in <span className='chat-username'>.
+The input and button are wrapped in <div className='chat-form'>.
+The empty-state line is shown when messages.length === 0.
+Added disabled={!content.trim()} on the button, so blank messages can't be sent.
+
+   [GenAI Use] Reflection: Since .css was not taught in class, and I don't think there is anything 
+    particularly deep about it, I opted to generate this files with AI. This did not offload any critical design 
+    decisions--it only aligned the visuals of this component with the rest of the app, so I think there is nothing more to be said. */
+
+
+/* Matches the look of DuelSidebar: grey borders, transparent backgrounds, inherited colors. */
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.chat h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* the message window */
+.chat-messages {
+    list-style: none;          /* hide the 1. 2. 3. numbers */
+    margin: 0;
+    padding: 10px;
+    height: 260px;
+    overflow-y: auto;          /* scroll instead of growing the page */
+    border: 1px solid #444;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chat-messages li {
+    line-height: 1.35;
+    overflow-wrap: anywhere;   /* long words/links wrap instead of overflowing */
+}
+
+/* one message: username | content (fills the space) | time (right edge) */
+.chat-message {
+    display: flex;
+    align-items: baseline;     /* line up text despite the smaller time font */
+    gap: 6px;
+}
+
+.chat-username {
+    font-weight: 600;
+    flex-shrink: 0;            /* never squeezed by a long message */
+}
+
+.chat-content {
+    flex: 1;                   /* grows to fill the middle, pushing the time right */
+    min-width: 0;              /* lets long text wrap instead of overflowing */
+}
+
+.chat-time {
+    flex-shrink: 0;
+    white-space: nowrap;       /* "8:15 PM" never splits across lines */
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+.chat-empty {
+    margin: auto;              /* centered in the window */
+    opacity: 0.6;
+    font-size: 0.9rem;
+}
+
+/* input + send button on one row */
+.chat-form {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-form input {
+    flex: 1;                   /* input takes all remaining width */
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.chat-form input:focus {
+    outline: none;
+    border-color: #aaa;
+}
+
+.chat-form button {
+    padding: 9px 14px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.chat-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

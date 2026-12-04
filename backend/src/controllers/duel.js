@@ -1,3 +1,5 @@
+// [GenAI Use] Andrew Prompt: refactor from commonjs to esm standards
+// [GenAI Use] LLM Start:
 import pool from '../db.js';
 import { validateHistorySearch, validateCreate } from '../validation/duel.js';
 import {
@@ -48,6 +50,13 @@ export async function history(req, res) {
         }
 
         //optional filters: opponent username, problem number, start/end date
+        /* ai-assisted implementation, this query below by Shau-Heng Hsu
+        Prompt: write me a query using sql that finds all the finished duel with the user as one of the players,
+        filter based on username,start/end time, and the duel status, null inputs are allowed. Time use la time
+        Reflection: I wasn’t familiar with sql in the beginning. I could only perform limited querying operations,
+        and AI is of significant help. Now, the user is able to search past duels based on the opponent username,
+        problemID and date, while null inputs are allowed.
+        */
         const { rows: DuelInfo } = await pool.query(
             `SELECT duels.*, opp.username AS opp_username FROM duels
             JOIN users as opp
@@ -107,6 +116,8 @@ export async function create(req, res) {
     }
 }
 
+// [GenAI Use] Sanjay
+// Refactor code [previous code] to move all separate duel action helpers under a unified function handleDuel Action
 async function handleDuelAction(req, res, action) {
     try {
         const result = await action(req.params.id, req.user.id);
@@ -144,6 +155,8 @@ export async function start(req, res) {
 export async function detail(req, res) {
     return handleDuelAction(req, res, getDuelState);
 }
+// LLM response end
+// This code is much easier to read than my old code, will likely go with this instead. Tests passed on this code
 
 export async function requests(req, res) {
     try {

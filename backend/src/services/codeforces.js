@@ -3,6 +3,11 @@ const INTERVAL = 2100; //2.1 seconds between every request because codeforce web
 
 let nextReq = 0;
 let queue = Promise.resolve();
+/* ai-assisted implementation, limitedFetch function below by Shau-Heng Hsu
+Prompt: to satisfy the api request freq requirement of cf (once per 2 sec), write me a fetch function that limits the api request frequency
+Reflection: this function ensures that we don’t access codeforces api above the frequency stipulated on their official website.
+Too frequent API requests will lead to our program’s failure, and this limitFetch function saves the day.
+*/
 export function limitedFetch(url, opt = {}){
     const request = queue.then(async () => {
         //only allow to request every 2.1s

@@ -1,3 +1,21 @@
+/*
+Sanjay [Gen AI Use]
+
+Prompt (summary):
+Create a React sidebar for managing Codeforces duels. Use our previously implemented
+backend API to select a particular rarting, view duels, and accept/cancel requests.
+
+AI-generated portions:
+Initial implementation of DuelSidebar, including duelAPI, refresh, createChallenge, performAction, selectDuel,
+renderDuelList, renderSelectedDuel, the React state, and the sidebar JSX.
+
+Reflection:
+Not all the code worked perfectly here, there was a bug with some React components because the state wasn't set properly,
+and one of the boolean variables was ready for the opponent didn't render properly, so this needed to be fixed.
+Overall, the UI uses state variables to dynamically render the ready buttons/accept button, and it keeps this state
+persistent by having the button send updates to our node backend.
+*/
+
 
 import { useEffect, useState } from 'react';
 import './DuelSidebar.css';
@@ -55,7 +73,7 @@ export default function DuelSidebar({ user }) {
     useEffect(() => {
         refresh(true);
 
-        const timer = setInterval(() => refresh(), 5000);
+        const timer = setInterval(() => refresh(), 1000);
         return () => clearInterval(timer);
     }, [selectedId]);
 

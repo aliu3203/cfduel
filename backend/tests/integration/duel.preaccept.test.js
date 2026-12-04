@@ -10,6 +10,10 @@ const ORIGIN = process.env.FRONTEND_ORIGIN;
 const PASSWORD = 'test-pass';
 let passwordHash;
 
+// Sanjay Gen AI Use:
+// Use the previous test file [previous test] as a reference. Use the 
+// previously used database setup to start your tests, do not make a new table if one already exists. 
+// Create tests to ensure that duel ready, decline, challenge creation works properly. 
 before(async () => {
     const { rows } = await pool.query('SELECT current_database() AS db');
     if (!rows[0].db.endsWith('_test')) {
@@ -357,3 +361,9 @@ describe('Duel actions authentication', () => {
         }
     });
 });
+
+// AI Use end
+// Archecturically, when creating UML for US3, I created state machine diagrams to make sure that 
+// acceptance does not mean duel automatically starts, there must also be an additional ready step.
+// This was properly added within the models context. Another key condition added is that 
+// two readys at once is checked and required before the duel fully starts.

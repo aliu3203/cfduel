@@ -1,4 +1,8 @@
-
+/* ai-assisted implementation by Shau-Heng Hsu
+Prompt: please generate a css for my DuelHistory.jsx file
+Reflection: AI-generated css files makes our user interface more presentable.
+We believe that UI is an important part of user experience,
+so it is great that AI could assist us with the design*/
 /* Duel history container */
 .duel-history {
     max-width: 800px;
