@@ -9,6 +9,10 @@ codeforce dueling app
 - `docs/` — API documentation ([`openapi.yaml`](docs/openapi.yaml))
 
 ## How it works
+<!-- [GenAI] Andrew: Prompt: The duel history search feature is implemented in backened/src/controllers/duel.js,
+essentially it receives a username that the current authenticated user wants to search past duels with. I would like
+to generate the mermaid code for a sequential UML diagram that communicates between actor, frontend, backend, and PostgreSQL
+-->
 
 ### Duel history search
 
