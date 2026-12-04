@@ -1,3 +1,5 @@
+// [GenAI Use] Andrew Prompt: refactor from commonjs to esm standards
+// [GenAI Use] LLM Start:
 // Sanjay (Gen AI Assistance): Bug fixes on individual lines.
 function validDate(date){
     if(typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)){

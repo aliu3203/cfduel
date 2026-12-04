@@ -1,3 +1,5 @@
+// [GenAI Use] Andrew Prompt: refactor from commonjs to esm standards
+// [GenAI Use] LLM Start:
 import pool from '../db.js';
 import { validateHistorySearch, validateCreate } from '../validation/duel.js';
 import {

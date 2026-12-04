@@ -1,3 +1,6 @@
+// [GenAI Use] Andrew Prompt: refactor from commonjs to esm standards
+// [GenAI Use] LLM Start:
+
 import { Router } from 'express';
 import authRoutes from './auth.js';
 import cfRoutes from './cf.js';

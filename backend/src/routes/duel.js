@@ -1,3 +1,6 @@
+// [GenAI Use] Andrew Prompt: refactor from commonjs to esm standards
+// [GenAI Use] LLM Start:
+
 import { Router } from 'express';
 import * as duel from '../controllers/duel.js';
 import requireAuth from '../middleware/auth.js';
