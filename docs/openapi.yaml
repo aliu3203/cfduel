@@ -11,6 +11,8 @@ servers:
 tags:
   - name: auth
 
+# Sanjay: This code was AI generated for the schema, no real functionality. Created initially by Andrew, expanded.
+
 paths:
   /auth/register:
     post:
