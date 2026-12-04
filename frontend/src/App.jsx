@@ -5,6 +5,7 @@ import RegisterPage from "./RegisterPage";
 import HomePage from "./HomePage";
 import DuelHistory from './DuelHistory.jsx';
 import DuelSidebar from '../components/DuelSidebar.jsx';
+import Chat from './Chat.jsx'
 
 
 export default function App() {
@@ -34,7 +35,8 @@ export default function App() {
                     <HomePage
                         user={user}
                         onLogout={() => setUser(null)}
-                    >
+                    >   
+                        <Chat/>
                         <DuelHistory user={user}/>
                     </HomePage>
                 </main>

@@ -3,6 +3,7 @@ import authRoutes from './auth.js';
 import cfRoutes from './cf.js';
 import duelRoutes from './duel.js';
 import devRoutes from './dev.js';
+import chatRoutes from './chat.js';
 import { cfMockEnabled } from '../services/codeforcesMock.js';
 
 const router = Router();
@@ -13,6 +14,7 @@ const router = Router();
 router.use('/auth', authRoutes);
 router.use('/cf', cfRoutes);
 router.use('/duel', duelRoutes);
+router.use('/chat', chatRoutes);
 
 // Fake Codeforces submissions for local testing; never mounted in production.
 if (cfMockEnabled) {
