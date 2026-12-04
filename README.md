@@ -36,6 +36,7 @@ sequenceDiagram
     end
     F-->>U: Win/loss/draw cards, or "no duels" message
 ```
+![Duel State Machine](duel-state-machine.png)
 
 ## Prerequisites
 
