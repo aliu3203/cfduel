@@ -24,6 +24,10 @@ async function cfGet(path) {
     return data.result;
 }
 
+
+// Sanjay [Gen AI Usage]
+// Create a function that gets the submissions of two particular handles using the codeforces API. Filter by a particular rating and 
+// make sure that solved problems are excluded. 
 export async function selectDuelProblem(handle1, handle2, rating) {
     const problems = await cfGet('problemset.problems');
 
@@ -65,3 +69,6 @@ export async function selectDuelProblem(handle1, handle2, rating) {
 
     return `${selected.contestId}${selected.index}`;
 }
+// Gen AI Usage end. Reflection:
+// I learned that we can use & to string together multiple arguments in a query. 
+// The implementation decides to use a math.random() call on the length, which suffices for random numbers for the purposes of this app. 

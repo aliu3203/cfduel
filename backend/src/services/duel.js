@@ -1,6 +1,30 @@
 import pool from '../db.js';
 import { selectDuelProblem } from './duelProblem.js';
 
+/* 
+Sanjay [GenAI Use] Prompt:
+Implement US3 duel creation (given context of our existing database). Make sure to lock concurrent transactions to stop overwrites.
+Generate an initial UML diagram for your thought process before writing your code.
+ * [GenAI Use] AI-generated or substantially AI-assisted functions:
+ *
+ * - DuelError
+ * - createDuel
+ * - validateDuelId
+ * - lockDuel
+ * - checkPending
+ * - acceptDuel
+ * - cancelDuel
+ * - readyDuel
+ * - duelDTO
+ * - getDuelState
+ * - getDuelRequests
+ * - startDuel
+Reflection: I used the methods outlined in the Gen AI Lecture 19 for this section, and most of the code in these functions is AI generated. However, reviewing the code 
+proved to be difficult and there were a few implementation bugs in the createDuel/checkPending function, where requests where not going through. This was somewhat difficult to find when searching.
+We lock the database between query so that requests that come near each other do not modify the same rows in the database, violating ACID Consistency.
+The READY method here does the same thing even if its called multiple times, making sure that duplicates don't cause an "un"ready (since we already have an unready function)
+*/
+
 export class DuelError extends Error {
     constructor(status, message) {
         super(message);
