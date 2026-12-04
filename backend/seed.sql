@@ -1,4 +1,4 @@
--- [GenAI Use] Prompt: "Generate an SQL migration based on the current SQL migrations that inserts
+-- [GenAI Use] Andrew Prompt: "Generate an SQL migration based on the current SQL migrations that inserts
 -- 3 sample users for development testing, they should have a username, email, and password"
 -- [GenAI Use] LLM Response Start
 
