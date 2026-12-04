@@ -73,7 +73,7 @@ export default function DuelSidebar({ user }) {
     useEffect(() => {
         refresh(true);
 
-        const timer = setInterval(() => refresh(), 5000);
+        const timer = setInterval(() => refresh(), 1000);
         return () => clearInterval(timer);
     }, [selectedId]);
 
