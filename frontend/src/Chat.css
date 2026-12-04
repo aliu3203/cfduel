@@ -1,0 +1,97 @@
+/* Matches the look of DuelSidebar: grey borders, transparent backgrounds, inherited colors. */
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.chat h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* the message window */
+.chat-messages {
+    list-style: none;          /* hide the 1. 2. 3. numbers */
+    margin: 0;
+    padding: 10px;
+    height: 260px;
+    overflow-y: auto;          /* scroll instead of growing the page */
+    border: 1px solid #444;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.chat-messages li {
+    line-height: 1.35;
+    overflow-wrap: anywhere;   /* long words/links wrap instead of overflowing */
+}
+
+/* one message: username | content (fills the space) | time (right edge) */
+.chat-message {
+    display: flex;
+    align-items: baseline;     /* line up text despite the smaller time font */
+    gap: 6px;
+}
+
+.chat-username {
+    font-weight: 600;
+    flex-shrink: 0;            /* never squeezed by a long message */
+}
+
+.chat-content {
+    flex: 1;                   /* grows to fill the middle, pushing the time right */
+    min-width: 0;              /* lets long text wrap instead of overflowing */
+}
+
+.chat-time {
+    flex-shrink: 0;
+    white-space: nowrap;       /* "8:15 PM" never splits across lines */
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+.chat-empty {
+    margin: auto;              /* centered in the window */
+    opacity: 0.6;
+    font-size: 0.9rem;
+}
+
+/* input + send button on one row */
+.chat-form {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-form input {
+    flex: 1;                   /* input takes all remaining width */
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.chat-form input:focus {
+    outline: none;
+    border-color: #aaa;
+}
+
+.chat-form button {
+    padding: 9px 14px;
+    border: 1px solid #777;
+    border-radius: 5px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.chat-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
