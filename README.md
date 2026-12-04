@@ -8,6 +8,35 @@ codeforce dueling app
 - `frontend/` — React app (Vite)
 - `docs/` — API documentation ([`openapi.yaml`](docs/openapi.yaml))
 
+## How it works
+<!-- [GenAI] Andrew: Prompt: The duel history search feature is implemented in backened/src/controllers/duel.js,
+essentially it receives a username that the current authenticated user wants to search past duels with. I would like
+to generate the mermaid code for a sequential UML diagram that communicates between actor, frontend, backend, and PostgreSQL
+-->
+
+### Duel history search
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant F as Frontend
+    participant B as Backend
+    participant DB as PostgreSQL
+
+    U->>F: Set filters, click Search
+    F->>B: GET /api/duel/history?filters (JWT cookie)
+    B->>B: Verify JWT, validate filters
+    alt invalid auth or filters
+        B-->>F: 401 / 400 {error}
+    else valid
+        B->>DB: Has user finished any duel?
+        B->>DB: Finished duels matching filters, newest first
+        DB-->>B: rows
+        B-->>F: 200 {duels, playedBefore}
+    end
+    F-->>U: Win/loss/draw cards, or "no duels" message
+```
+
 ## Prerequisites
 
 - Node.js 22+
