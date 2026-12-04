@@ -27,6 +27,19 @@ const RECENT_SUBMISSIONS_TO_CHECK = 100;
 // Give up on a request after this long, so one slow reply can't hold up every duel.
 const REQUEST_TIMEOUT_MS = 10_000;
 
+
+
+/* ai-assisted implementation, parseProblemId, statusOf and findEarliestSubmission, getEarliestSubmission below by Kyle Lei
+Prompt: how do I make a call to the codeforces API.
+Can you make a function that makes a call to the codeforces API and has it return the the earliest accepted submission
+Reflection: Claude Code then suggested I make two functions with a helper function. Which I thought was a better idea.
+Prompt: Andrew's review caught an error and I prompted Claude to fix it by looking at the PR review.
+*/
+
+/* ai-assisted implementation for all the functions before a certain point
+Prompt: Since we are migrating to esm can you fix the code that I had wrote so that it matches the new syntax.
+Reflection: I felt that claudes changes didn't change any of the core logic besides fixing syntax
+*/
 // Splits a problem ID like "1850A" into its contest number and problem letter.
 function parseProblemId(problemId) {
     const match = PROBLEM_ID_RE.exec(problemId);
@@ -71,6 +84,12 @@ export function findEarliestSubmission(submissions, problemId, startTime) {
     return { time: new Date(earliest.creationTimeSeconds * 1000), status: statusOf(earliest.verdict) };
 }
 
+/* ai-assisted implementation, getEarliestSubmission below by Kyle Lei
+Prompt: same plan as above (the part that calls the Codeforces user.status API).
+Reflection: Claude Code checked the real Codeforces API to get the exact error for an unknown handle and
+the shape of a submission, so the tests fake real replies. I learned that Codeforces sends an HTML page
+instead of JSON when it is down, which is why the response is parsed inside a try/catch.
+*/
 // Fetches the user's recent submissions from Codeforces and returns their earliest submission of the
 // problem at or after startTime that wasn't rejected, as { time, status }, or null if there isn't one.
 export async function getEarliestSubmission(handle, problemId, startTime) {

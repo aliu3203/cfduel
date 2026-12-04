@@ -1,3 +1,12 @@
+/* ai-assisted implementation helpers in this file and the first test by Kyle Lei
+Prompt: write the test doubles functions so I can accurately control the inputs going in and test specific cases for this function
+Give me an example test that I can reference.
+Help me through one step of TDD so I can understand exactly what to do
+Reflection: The test double functions Claude generated seemed to be exactly what the code needs.
+The tests generated helped get me the syntax down so I can use for each step. 
+The first commit in the TDD was also from Claude, It was very simple and I edited the syntas a bit to better fit,
+but then I used that as reference for the rest of the TDD.
+*/
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { duelDecide } from '../../../src/services/duel.js';

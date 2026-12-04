@@ -1,3 +1,11 @@
+/* ai-assisted implementation all helpers in this file by Kyle Lei and the first test
+Prompt: write the test doubles functions so I don't have to call codeforces API and create a test that I can use as an example.
+After I made the tests, asked another prompt for checking if any tests seemed to be missing,
+Reflection: The mock functions Claude generated seemed to be exactly what the code needs
+It let me set the values that my functions would end up getting from their call
+The syntax of the tests was extremely helpful to reference when writing the tests.
+Claude checking if I missed any tests was really helpful as it noticed I hadn't handled the errors.
+*/
 import { describe, test, mock, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { findEarliestSubmission, getEarliestSubmission } from '../../../src/services/codeforces.js';

@@ -160,6 +160,16 @@ export async function createDuel(userId, oppUsername, problemRating) {
     }
 }
 
+/* ai-assisted implementation, duelDecide and winsIfAccepted below by Kyle Lei
+Prompt: (after asking which parts I could do without US1-US3) for now just simply have the first
+accepted result we see win.
+Reflection: Claude Code heled me write the function with TDD process test first and I reviewed each step or wrote part of. 
+This is a pure function so all I had to do was check the logic. Since it is free of any network calls everything is able to run basically instantaneously
+Follow-up prompt: I pasted Andrew's suggestion to pass in two submission objects instead of two times,
+and to wait while the earlier submission is still being judged.
+Reflection: Claude helped me refactor it so that it would take in submission object which included changing the all the tests and helper functions in there.
+I checked that the logic was still the same with the addition of evaluating judging cases.
+*/
 // Rules for deciding how a duel stands at a given moment.
 // Returns the winner ('player1' or 'player2'), 'draw', or null while the duel is still going.
 // These match the values stored in the duels table's result column.
