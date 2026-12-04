@@ -31,9 +31,28 @@
     overflow-wrap: anywhere;   /* long words/links wrap instead of overflowing */
 }
 
+/* one message: username | content (fills the space) | time (right edge) */
+.chat-message {
+    display: flex;
+    align-items: baseline;     /* line up text despite the smaller time font */
+    gap: 6px;
+}
+
 .chat-username {
     font-weight: 600;
-    margin-right: 6px;
+    flex-shrink: 0;            /* never squeezed by a long message */
+}
+
+.chat-content {
+    flex: 1;                   /* grows to fill the middle, pushing the time right */
+    min-width: 0;              /* lets long text wrap instead of overflowing */
+}
+
+.chat-time {
+    flex-shrink: 0;
+    white-space: nowrap;       /* "8:15 PM" never splits across lines */
+    font-size: 0.75rem;
+    opacity: 0.6;
 }
 
 .chat-empty {

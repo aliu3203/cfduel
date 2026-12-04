@@ -34,6 +34,10 @@ export default function Chat(){
         }
     }
 
+    function formatTime(iso) {
+        return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
     useEffect(
         () => {
             updateChatLog();
@@ -50,9 +54,12 @@ export default function Chat(){
             <ol className='chat-messages'>
                 {messages.length === 0 && <li className='chat-empty'>No messages yet</li>}
                 {messages.map((m) => (
-                    <li key={m.id}>
+                    <li key={m.id} className='chat-message'>
                         <span className='chat-username'>{m.username}</span>
-                        {m.content}
+                        <span className='chat-content'>{m.content}</span>
+                        <time className='chat-time' dateTime={m.createdAt}>
+                            {formatTime(m.createdAt)}
+                        </time>
                     </li>
                 ))}
             </ol>
