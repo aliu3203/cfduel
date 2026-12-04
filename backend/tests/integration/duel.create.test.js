@@ -15,6 +15,10 @@ let passwordHash;
 // Use the previous test file [previous test] as a reference. Use the 
 // previously used database setup to start your tests, do not make a new table if one already exists. 
 // Create tests to ensure that the Codeforces duel creation works properly. 
+
+// Andrew Gen AI Use:
+// Please write tests for the create duel endpoint which is based off /api/duel/create, please ensure
+// tests initially fail.
 before(async () => {
     const { rows } = await pool.query('SELECT current_database() AS db');
     if (!rows[0].db.endsWith('_test')) {
@@ -250,7 +254,10 @@ describe('POST /duel', () => {
 });
 
 // Gen AI Use end.
-// Reflection: spent quite a bit reviewing the code as theres a lot of syntax i didn't get.
+// Sanjay Reflection: spent quite a bit reviewing the code as theres a lot of syntax i didn't get.
 // The smart thing done here is to add fake users in the database to run tests with, instead of using existing users/frontend creation. 
 // It also makes sure that pending/active duels make sure that new challenges can't be created, which is important since
 // a user can only be in one duel at a time.
+
+// Andrew Reflection: The tests created were a basic suite of tests that tested edge cases like if a user
+// didn't have a linked cf handle or any unknown flags.
