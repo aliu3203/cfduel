@@ -102,7 +102,7 @@ psql -d cfduel -v ON_ERROR_STOP=1 -f seed.sql                                   
 docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < seed.sql  # Windows
 ```
 
-It is safe to run more than once: it resets these accounts' passwords and only adds the sample duels the first time. Each account has a real Codeforces handle linked, so they can start duels right away.
+It is safe to run more than once: it resets these accounts' passwords and adds each missing sample duel. Each account has a real Codeforces handle linked, so they can start duels right away.
 
 **Never run `seed.sql` against a production or shared database.** The passwords are public.
 

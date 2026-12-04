@@ -10,5 +10,8 @@ test('alice sees past duel history', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Enter Opponent Username Here' }).click();
   await page.getByRole('textbox', { name: 'Enter Opponent Username Here' }).fill('carol');
   await page.getByRole('button', { name: 'Search' }).click();
-  await expect(page.locator('.duel-history-card').filter({ hasText: 'Opponent: carol' }).getByText('Problem: 1851B', { exact: true })).toBeVisible();
+  const matchingDuels = page.locator('.duel-history-card')
+    .filter({ has: page.getByText('Opponent: carol', { exact: true }) })
+    .filter({ has: page.getByText('Problem: 1851B', { exact: true }) });
+  await expect(matchingDuels.first()).toBeVisible();
 });
