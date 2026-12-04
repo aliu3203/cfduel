@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 
+
 export default function HomePage({ user, onLogout, children }) {
     const [cfHandle, setCfHandle] = useState('');
     const [linkedHandle, setLinkedHandle] = useState(user.cfHandle); // null if DNE
@@ -25,6 +26,8 @@ export default function HomePage({ user, onLogout, children }) {
         }
     }
 
+    // Sanjay: Gen AI Help
+    // Create a helper function to start handle verification using the endpoint [endpoint].
     async function handleStartVerification() {
         setCfError('');
         setLoading(true);
@@ -50,6 +53,7 @@ export default function HomePage({ user, onLogout, children }) {
             setLoading(false); 
         }
     }
+    // Reflection: this code seems to work and is standard, can reuse similarly for the other helper functions.
 
     async function handleConfirmVerification() {
         setCfError('');
@@ -103,6 +107,8 @@ export default function HomePage({ user, onLogout, children }) {
                     Start Verification
                 </button>
 
+                {/* Sanjay GEN AI Use: Create a component that renders if the cfCode exists
+                Output: Code below. Reflection: Helpful here, added the strong tag for basic HTML. Fits with current schema. */}
                 {/* render this once the cf code is known */}
                 {cfCode !== null && (
                     <div>
