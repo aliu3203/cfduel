@@ -3,7 +3,7 @@
 //  having to submit solutions through codeforces. Make the code align with the interface laid out by duel.js,
 //  duelComplete, duelPoller.js, duelProblem.js. Write tests that mirror the actual duel tests first, to ensure that code works properly. 
 
-// [GenAI Use] Output: This file and ../tests/integration/dev.mock.test.js, also modified server.js
+// [GenAI Use] Output: This file, ../tests/integration/dev.mock.test.js, ../routes/dev.js, also modified server.js
 // [GenAI Use] Reflection: This file was created purely in order to better demo our project, and explore the UI
 // without having to waste time submitting code through CodeForces. Our project functions 
 // properly without this (we have backend tests that check logic/behavior), and upon review, 
