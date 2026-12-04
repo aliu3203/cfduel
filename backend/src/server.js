@@ -4,6 +4,8 @@ import { cfMockEnabled, getMockSubmission } from './services/codeforcesMock.js';
 
 const port = process.env.PORT || 3000;
 
+//Joshua Ye: see ./services/codeforcesMock.js
+// [GenAI] OUTPUT START
 if (process.env.CF_MOCK === '1' && !cfMockEnabled) {
     throw new Error('CF_MOCK=1 is not allowed when NODE_ENV=production');
 }
@@ -14,6 +16,7 @@ const getSubmission = cfMockEnabled ? getMockSubmission : undefined;
 if (cfMockEnabled) {
     console.log('CF_MOCK=1: duel results come from /api/dev/mock-submission, not Codeforces');
 }
+// [GenAI] OUTPUT END
 
 let running = false;
 async function pollDuels(){

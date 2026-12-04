@@ -1,3 +1,15 @@
+// Joshua Ye
+
+// [GenAI Usage] Prompt: Write tests for the chat GET and POST requests. 
+// Check that POST adds a message to the database, and that GET retrieves the 10 last messages
+// sorted from oldest to newest. Test that both requests fail if user is not first authenticated.
+// [GenAI Usage] LLM Output: The agent wrote this entire file.
+// [GenAI Usage] Reflection: After reading generated cases, I confirmed that the file properly tests the chat as I intended. 
+// Some things to note: with earlier discussion context, the model also created tests for message length of 500 chars, 
+// which I forgot about in my prompt. As expected, the tables are first dropped, so local testing database does 
+// not interfere between tests. The LLM also wrote more boundary cases, which strengthens the tests.
+
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { describe, test, before, beforeEach, afterEach, after, mock } from 'node:test';
@@ -238,6 +250,26 @@ describe('POST /api/chat', () => {
         assert.deepEqual(await storedMessages(), []);
     });
 });
+
+// Joshua Ye
+// [GenAI Usage] Prompt: Add tests to chat.test.js for message rate limiting. In particular, check the 499/500 ms acceptance boundary, 
+// and that rejected attempts don't initiate a wait period. Propose and implement any further tests that I may have missed.
+
+// [GenAI Usage] LLM Response Start
+// [GenAI Usage] I added 5 rate-limit tests to chat.test.js, in a new POST /api/chat rate limit block at the end. 
+// [GenAI Usage] The tests:
+// [GenAI Usage] A second message within 500ms gets 429 with an error string, and only the first message is stored.
+// [GenAI Usage] After 499ms a message is still rejected; at exactly 500ms it's accepted.
+// [GenAI Usage] A rejected attempt doesn't restart the wait. The next allowed time is counted from the last accepted message.
+// [GenAI Usage] Each user has their own limit: alice sending doesn't block bob.
+// [GenAI Usage] GETs aren't limited.
+// [GenAI Usage] LLM Response End
+
+// [GenAI Usage] The agent generated all the code below with this prompt, and modified the imports and boilerplate as necessary.
+// [GenAI Usage] Reflection: After reading through the generated tests, everything was as I requested. 
+// The agent also created some extra tests, which upon reflection were good to have and made my tests more thorough. 
+// One thing I also noted was that the LLM implemented the tests using a fake timer, which is as expected. We don't want timer-based tests 
+// to unnecessarily stall.
 
 // ---------- rate limit ----------
 // Date.now() is frozen by the fake clock, so requests within a test happen at the

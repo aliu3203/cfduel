@@ -1,3 +1,29 @@
+/* Written by Joshua Ye
+   [GenAI Use] Prompt: help me write Chat.css to make the chatbox look a bit nicer
+   [GenAI Use] LLM Agent created this entire .css file
+   [GenAI Use] LLM Message Output:
+I've written the chat styles and hooked them up. The test build stopped on line 3 of Chat.jsx, import '.', which looks like a half-typed import you're working on right now. I added import './Chat.css'; on line 2, so if line 3 was going to be that, just delete it. Everything else built.
+
+Chat.css matches the grey borders and transparent inputs of DuelSidebar:
+
+Message window: no list numbers, and a fixed height of 260px. It scrolls instead of pushing the page down, and long words wrap.
+Usernames: bold, with the message text after them, instead of alice: hi.
+Input and Send button: on one row, with the input taking the remaining width.
+Empty and disabled states: a dimmed "No messages yet" placeholder, and a dimmed disabled button.
+Changes in Chat.jsx (the CSS needs these to apply):
+
+Added the import './Chat.css'; line.
+Added classNames, plus a "Global chat" heading.
+Usernames are now wrapped in <span className='chat-username'>.
+The input and button are wrapped in <div className='chat-form'>.
+The empty-state line is shown when messages.length === 0.
+Added disabled={!content.trim()} on the button, so blank messages can't be sent.
+
+   [GenAI Use] Reflection: Since .css was not taught in class, and I don't think there is anything 
+    particularly deep about it, I opted to generate this files with AI. This did not offload any critical design 
+    decisions--it only aligned the visuals of this component with the rest of the app, so I think there is nothing more to be said. */
+
+
 /* Matches the look of DuelSidebar: grey borders, transparent backgrounds, inherited colors. */
 
 .chat {
