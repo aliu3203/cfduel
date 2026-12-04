@@ -9,15 +9,17 @@ import devRoutes from './dev.js';
 import chatRoutes from './chat.js';
 import { cfMockEnabled } from '../services/codeforcesMock.js';
 
+import requireAuth from '../middleware/auth.js';
+
 const router = Router();
 
 // implement api routes here, callbacks should go into
 // separate folder src/controllers
 
 router.use('/auth', authRoutes);
-router.use('/cf', cfRoutes);
-router.use('/duel', duelRoutes);
-router.use('/chat', chatRoutes);
+router.use('/cf', requireAuth, cfRoutes);
+router.use('/duel', requireAuth, duelRoutes);
+router.use('/chat', requireAuth, chatRoutes);
 
 // Fake Codeforces submissions for local testing; never mounted in production.
 if (cfMockEnabled) {
