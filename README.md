@@ -102,7 +102,7 @@ psql -d cfduel -v ON_ERROR_STOP=1 -f seed.sql                                   
 docker exec -i cfduel-postgres psql -U postgres -d cfduel -v ON_ERROR_STOP=1 < seed.sql  # Windows
 ```
 
-It is safe to run more than once: it resets these accounts' passwords and only adds the sample duels the first time. Each account has a real Codeforces handle linked, so they can start duels right away.
+It is safe to run more than once: it resets these accounts' passwords and adds each missing sample duel. Each account has a real Codeforces handle linked, so they can start duels right away.
 
 **Never run `seed.sql` against a production or shared database.** The passwords are public.
 
@@ -193,4 +193,18 @@ Make sure Docker Desktop is running, then:
 cd backend
 docker start cfduel-postgres
 node --watch --env-file=.env src/server.js  # --watch to restart on change
+```
+
+## Playwright end-to-end tests
+
+The login and duel history tests use Alice's sample account and finished duels. Complete the [backend setup](#setup), then load [the sample data](#dev-accounts-local-development-only) into your local `cfduel` database using the command for your platform.
+
+Start the backend with `npm start` in `backend/` and the frontend with `npm run dev` in `frontend/`. Keep both running. The tests open `http://localhost:5173`, so make sure Vite is listening on that port and `FRONTEND_ORIGIN` in `backend/.env` is set to `http://localhost:5173`.
+
+In a separate terminal, run these commands from the repository root.
+
+```bash
+npm ci
+npx playwright install chromium
+npx playwright test --project=chromium
 ```

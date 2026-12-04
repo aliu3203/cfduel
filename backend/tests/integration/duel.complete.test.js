@@ -32,7 +32,7 @@ beforeEach(async () => {
     `);
 
     const startedAt = new Date(Date.now() - 60000);
-
+/* ai-assisted implementation, test duels generated*/
     await pool.query(`
         INSERT INTO duels (
             player1_username,
@@ -67,7 +67,7 @@ after(async () => {
 });
 
 describe('Duel Completion', () => {
-
+    /* ai-assisted implementation, just this test function below*/
     test('player 1 wins', async () => {
         const mock = async (handle,problemId,startTime) =>{
             if(handle === 'ann_cf'){

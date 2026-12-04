@@ -3,6 +3,7 @@ const INTERVAL = 2100; //2.1 seconds between every request because codeforce web
 
 let nextReq = 0;
 let queue = Promise.resolve();
+/* ai-assisted implementation, limitedFetch function below*/
 export function limitedFetch(url, opt = {}){
     const request = queue.then(async () => {
         //only allow to request every 2.1s
