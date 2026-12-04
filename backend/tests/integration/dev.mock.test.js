@@ -1,3 +1,7 @@
+// [GenAI Use] Joshua Ye: see ../../src/services/codeforcesMock.js for prompts and reflection
+// [GenAI Use] This file was outputted by LLM.
+
+
 import { describe, test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
