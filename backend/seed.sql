@@ -16,6 +16,12 @@ INSERT INTO users (username, email, password_hash, cf_handle, rating) VALUES
 ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash;
 
 -- Check each finished fixture independently so existing duels do not block other fixtures.
+/* ai-assisted implementation by Shau-Heng Hsu
+Prompt: update the seed.sql so that a fresh local machine does not have missing sample duels that lead to the failure of the e2e tests.
+Reflection: before I created the playwright e2e tests, I injected past duel on my local machine, and that’s why the e2e tests does the check.
+Now, I want to update the seed.sql so that the same set of tests can pass in another machine by injecting the missing sample tests.
+AI does an incredible job with this and my teammates reported that the e2e tests now work on their machines as well.
+*/
 WITH samples (
     player1_username, player2_username, result,
     player1_old_elo, player2_old_elo, player1_rating_delta, player2_rating_delta,

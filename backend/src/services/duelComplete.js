@@ -25,7 +25,12 @@ export async function setActiveDuels(sub){
                 continue;
             }
             else{
-                /* ai-assisted implementation*/
+                /* ai-assisted implementation by Shau-Heng Hsu
+                Prompt: how to update elo of both players in a single query as a single transaction,
+                so that when one fails all changes are reverted
+                Reflection: I did not previously know about the client.query function. I only knew how to use the pool.query function.
+                AI’s response let me learn about a new feature and helps ensure that the code is implemented in accordance with the atomicity principle.
+                */
                 const client = await pool.connect();
 
                 try{

@@ -1,4 +1,9 @@
-/* ai-assisted implementation*/
+/* ai-assisted implementation by Shau-Heng Hsu
+Prompt: please generate a css for my LoginPage.jsx file:
+Reflection: again, AI did an excellent job saving our user interface.
+The css file is not absolutely necessary for the implementation,
+but it is important to value the user's experience with our website.
+*/
 /* Login form container */
 .login-page {
     box-sizing: border-box;
