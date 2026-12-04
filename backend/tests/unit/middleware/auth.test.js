@@ -1,4 +1,9 @@
-
+/*
+Sanjay [GenAI Use]:
+Write integration tests for the authentication middleware. Use the previously setup JWT cookie system.
+[pasted authentication file]
+[GenAI Use] LLM Response Start
+ */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
@@ -82,3 +87,10 @@ describe('JWT authentication middleware', () => {
         assert.equal(res.status, 401);
     });
 });
+
+/*
+[GenAI Use] LLM Response End
+[GenAI Use] Reflection:
+The main trick here was creating a dummy endpoint so send requests to so that we
+can test that the authentication setup works. The sign() helper function removes code repetition within the function and is much cleaner
+*/

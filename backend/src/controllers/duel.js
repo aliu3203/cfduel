@@ -114,6 +114,8 @@ export async function create(req, res) {
     }
 }
 
+// [GenAI Use] Sanjay
+// Refactor code [previous code] to move all separate duel action helpers under a unified function handleDuel Action
 async function handleDuelAction(req, res, action) {
     try {
         const result = await action(req.params.id, req.user.id);
@@ -151,6 +153,8 @@ export async function start(req, res) {
 export async function detail(req, res) {
     return handleDuelAction(req, res, getDuelState);
 }
+// LLM response end
+// This code is much easier to read than my old code, will likely go with this instead. Tests passed on this code
 
 export async function requests(req, res) {
     try {

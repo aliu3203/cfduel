@@ -11,6 +11,10 @@ const ORIGIN = process.env.FRONTEND_ORIGIN;
 const PASSWORD = 'test-pass';
 let passwordHash;
 
+// Sanjay Gen AI Use:
+// Use the previous test file [previous test] as a reference. Use the 
+// previously used database setup to start your tests, do not make a new table if one already exists. 
+// Create tests to ensure that the Codeforces duel creation works properly. 
 before(async () => {
     const { rows } = await pool.query('SELECT current_database() AS db');
     if (!rows[0].db.endsWith('_test')) {
@@ -244,3 +248,9 @@ describe('POST /duel', () => {
         assert.equal(await duelCount(), countBefore);
     });
 });
+
+// Gen AI Use end.
+// Reflection: spent quite a bit reviewing the code as theres a lot of syntax i didn't get.
+// The smart thing done here is to add fake users in the database to run tests with, instead of using existing users/frontend creation. 
+// It also makes sure that pending/active duels make sure that new challenges can't be created, which is important since
+// a user can only be in one duel at a time.

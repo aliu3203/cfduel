@@ -14,6 +14,10 @@ const HANDLE = 'test_user_cfhandle_1';
 const EMAIL = 'test_user_1@example.com';
 const originalFetch = globalThis.fetch;
 
+// Sanjay Gen AI Use:
+// Use the previous test file [previous test] as a reference. Use the 
+// previously used database setup to start your tests, do not make a new table if one already exists. 
+// Create tests to ensure that the Codeforces handle verification works properly. 
 before(async () => {
     const { rows } = await pool.query('SELECT current_database() AS name');
 
@@ -236,3 +240,8 @@ for (const status of ['pending', 'active']) {
         assert.equal(pending.length, 1);
     });
 }
+
+// Gen AI Use end.
+// Reflection: using [pending, active] was a good way to reduce code duplication, neat trick.
+// The most critical thing here is the mockCodeforces function, since actually calling codeforces would be way too slow.
+// We use a test stub (test touble lecture)! to test correctness within this suite.
