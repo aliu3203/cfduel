@@ -1,3 +1,6 @@
+// Joshua Ye
+// [GenAI Use] This file was generated. See ../services/codeforcesMock.js for prompt and reflection.
+
 // Dev-only routes for faking Codeforces submissions. Only mounted when CF_MOCK=1 (see routes/index.js).
 //
 //   POST   /api/dev/mock-submission   { username, verdict?, at? }

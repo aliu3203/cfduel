@@ -1,3 +1,15 @@
+// Joshua Ye
+// [GenAI Use] Prompt: Create a mock submission system, so I can test problem submission in the UI without 
+//  having to submit solutions through codeforces. Make the code align with the interface laid out by duel.js,
+//  duelComplete, duelPoller.js, duelProblem.js. Write tests that mirror the actual duel tests first, to ensure that code works properly. 
+
+// [GenAI Use] Output: This file, ../tests/integration/dev.mock.test.js, ../routes/dev.js, also modified server.js
+// [GenAI Use] Reflection: This file was created purely in order to better demo our project, and explore the UI
+// without having to waste time submitting code through CodeForces. Our project functions 
+// properly without this (we have backend tests that check logic/behavior), and upon review, 
+// this code is not used upon deployment or when the app is started
+// in the usual way using npm start. This code also does not make any important design decisions.
+
 // A fake Codeforces submission store for local testing, so a duel can be won without submitting on
 // Codeforces. Turned on with CF_MOCK=1, and never in production.
 //
