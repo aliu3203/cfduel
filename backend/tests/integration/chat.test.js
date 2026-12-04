@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { describe, test, before, beforeEach, after } from 'node:test';
+import { describe, test, before, beforeEach, afterEach, after, mock } from 'node:test';
 import bcrypt from 'bcrypt';
 import request from 'supertest';
 
@@ -10,6 +10,10 @@ import pool from '../../src/db.js';
 const ORIGIN = process.env.FRONTEND_ORIGIN;
 const PASSWORD = 'test-pass';
 let passwordHash;
+
+// Fake clock for Date.now(), used by the rate limiter.
+// It only moves when a test calls mock.timers.tick(ms).
+let fakeNow = Date.now();
 
 // ---------- setup ----------
 
@@ -34,6 +38,12 @@ before(async () => {
 });
 
 beforeEach(async () => {
+    // The rate limiter remembers each user's last send for the whole file, and user ids
+    // restart at 1 in every test. Starting each test a minute after the previous one
+    // means no test is rate-limited by sends from an earlier test.
+    fakeNow += 60_000;
+    mock.timers.enable({ apis: ['Date'], now: fakeNow });
+
     // every test starts with the same two users and no messages
     await pool.query('TRUNCATE messages, users RESTART IDENTITY CASCADE');
     await pool.query(
@@ -43,6 +53,8 @@ beforeEach(async () => {
         [passwordHash]
     );
 });
+
+afterEach(() => mock.timers.reset());
 
 after(() => pool.end());
 
@@ -224,5 +236,69 @@ describe('POST /api/chat', () => {
 
         assert.equal(res.status, 403);
         assert.deepEqual(await storedMessages(), []);
+    });
+});
+
+// ---------- rate limit ----------
+// Date.now() is frozen by the fake clock, so requests within a test happen at the
+// same instant unless the test calls mock.timers.tick(ms).
+
+describe('POST /api/chat rate limit', () => {
+
+    test('rejects a second message sent within 500ms, and stores only the first', async () => {
+        const alice = await login('alice');
+
+        const first = await send(alice, { content: 'one' });
+        const second = await send(alice, { content: 'two' });
+
+        assert.equal(first.status, 201);
+        assert.equal(second.status, 429);
+        assert.equal(typeof second.body.error, 'string');
+        assert.deepEqual(await storedMessages(), [
+            { username: 'alice', content: 'one' },
+        ]);
+    });
+
+    test('allows a message again once 500ms have passed', async () => {
+        const alice = await login('alice');
+
+        assert.equal((await send(alice, { content: 'one' })).status, 201);
+
+        mock.timers.tick(499);
+        assert.equal((await send(alice, { content: 'too soon' })).status, 429);
+
+        mock.timers.tick(1);   // exactly 500ms after the first message
+        assert.equal((await send(alice, { content: 'two' })).status, 201);
+
+        assert.deepEqual((await storedMessages()).map(m => m.content), ['one', 'two']);
+    });
+
+    test('rejected messages do not restart the wait', async () => {
+        const alice = await login('alice');
+
+        assert.equal((await send(alice, { content: 'one' })).status, 201);
+
+        mock.timers.tick(300);
+        assert.equal((await send(alice, { content: 'spam' })).status, 429);
+
+        // 500ms after the last *accepted* message, even though a rejected one came 200ms ago
+        mock.timers.tick(200);
+        assert.equal((await send(alice, { content: 'two' })).status, 201);
+    });
+
+    test('limits each user separately', async () => {
+        const alice = await login('alice');
+        const bob = await login('bob');
+
+        assert.equal((await send(alice, { content: 'from alice' })).status, 201);
+        assert.equal((await send(bob, { content: 'from bob' })).status, 201);
+    });
+
+    test('does not limit reading messages', async () => {
+        const alice = await login('alice');
+
+        for (let i = 0; i < 3; i++) {
+            assert.equal((await alice.get('/api/chat')).status, 200);
+        }
     });
 });
