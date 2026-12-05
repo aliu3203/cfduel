@@ -1,3 +1,7 @@
+/* ai-assisted implementation helpers and a test in this file by Kyle Lei
+Prompt: Check the fakeCodeforcesFailure test double I made and write any test doubles you would anticipate I need and give me an example of how to use them.
+Reflection: It help me realize that I needed to make it async and that it would have held up the queue
+*/
 import { describe, test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkDuel } from '../../../src/services/duelPoller.js';

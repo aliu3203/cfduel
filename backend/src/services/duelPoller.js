@@ -3,6 +3,11 @@
 import { getEarliestSubmission } from './codeforces.js';
 import { duelDecide } from './duel.js';
 
+/* ai-assisted implementation, checkDuel and solveThatCounted below by Kyle Lei
+Prompt: plan a function that checks one active duel against Codeforces and returns what to save. A separate file is fine.
+Reflection: since we moved to ES modules the tests could no longer replace getEarliestSubmission, so we pass it in as the
+getSubmission parameter instead. 
+*/
 // Asks Codeforces whether either player has solved the duel's problem, and returns the columns
 // to update in the duels row, or null if there is nothing to save yet.
 // `duel` is a duels row joined with both players' Codeforces handles.

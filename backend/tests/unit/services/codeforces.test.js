@@ -1,3 +1,11 @@
+/* ai-assisted implementation all helpers in this file by Kyle Lei and the first test
+Prompt: write the test doubles functions so I don't have to call codeforces API and create a test that I can use as an example.
+After I made the tests, asked another prompt for checking if any tests seemed to be missing,
+Reflection: The mock functions Claude generated seemed to be exactly what the code needs
+It let me set the values that my functions would end up getting from their call
+The syntax of the tests was extremely helpful to reference when writing the tests.
+Claude checking if I missed any tests was really helpful as it noticed I hadn't handled the errors.
+*/
 import { describe, test, mock, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { findEarliestSubmission, getEarliestSubmission } from '../../../src/services/codeforces.js';
@@ -195,6 +203,15 @@ describe('getEarliestSubmission', () => {
         const requestedUrl = new URL(fetchMock.mock.calls[0].arguments[0]);
         assert.equal(requestedUrl.origin + requestedUrl.pathname, 'https://codeforces.com/api/user.status');
         assert.equal(requestedUrl.searchParams.get('handle'), 'alice');
+    });
+
+    test('sets a time limit on the request, so a slow reply cannot hold up the poller', async () => {
+        const fetchMock = fakeCodeforcesReply({ status: 'OK', result: [] });
+
+        await getEarliestSubmission('alice', '1850A', START);
+
+        const requestOptions = fetchMock.mock.calls[0].arguments[1];
+        assert.ok(requestOptions?.signal instanceof AbortSignal, 'expected fetch to be given an AbortSignal');
     });
 
     test('throws with the Codeforces message when the handle does not exist', async () => {
